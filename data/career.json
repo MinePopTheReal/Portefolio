@@ -1,0 +1,30 @@
+[
+    {
+        "type": "education",
+        "title": "Master Informatique — Spécialité IA",
+        "organization": "Université Paris-Saclay",
+        "period": "2022 — 2024",
+        "description": "Apprentissage automatique, vision par ordinateur, NLP. Mémoire sur l'optimisation de modèles légers pour l'embarqué."
+    },
+    {
+        "type": "education",
+        "title": "Licence Informatique",
+        "organization": "Sorbonne Université",
+        "period": "2019 — 2022",
+        "description": "Algorithmique, systèmes, bases de données, programmation fonctionnelle. Projet de fin d'études : compilateur mini-langage."
+    },
+    {
+        "type": "experience",
+        "title": "Développeur Full Stack (Stage)",
+        "organization": "Startup EdTech — Lyon",
+        "period": "2023 — 2024 (6 mois)",
+        "description": "React/Node.js, architecture micro-services, CI/CD GitLab. Refonte de l'API publique (+40% perfs)."
+    },
+    {
+        "type": "experience",
+        "title": "Développeur Junior (Alternance)",
+        "organization": "Agence Web — Nantes",
+        "period": "2021 — 2022 (12 mois)",
+        "description": "Sites vitrines & e-commerce (WordPress, Shopify). Accessibilité RGAA, performance, relation client."
+    }
+]

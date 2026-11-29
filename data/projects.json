@@ -1,0 +1,29 @@
+[
+    {
+        "id": "log-analyzer",
+        "title": "Analyseur de logs distribués",
+        "description": "Outil CLI en Go pour agréger, filtrer et visualiser des logs multi-sources en temps réel. Pipeline Kafka → Elasticsearch → Dashboard custom.",
+        "image": null,
+        "tags": ["Go", "Kafka", "Elasticsearch", "CLI"],
+        "githubUrl": "https://github.com/tonuser/log-analyzer",
+        "year": 2024
+    },
+    {
+        "id": "terrain-gen",
+        "title": "Générateur de paysages procéduraux",
+        "description": "Moteur de terrain en Rust + WebGPU (via wgpu). Génération par bruit de Perlin, érosion hydraulique, biomes. Export OBJ/GLTF pour Blender/Unity.",
+        "image": null,
+        "tags": ["Rust", "WebGPU", "ProcGen", "WASM"],
+        "githubUrl": "https://github.com/tonuser/terrain-gen",
+        "year": 2023
+    },
+    {
+        "id": "mod-bot",
+        "title": "Bot Discord modération ML",
+        "description": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+        "image": null,
+        "tags": ["Python", "PyTorch", "Discord.py", "React"],
+        "githubUrl": "https://github.com/tonuser/mod-bot",
+        "year": 2023
+    }
+]

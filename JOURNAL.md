@@ -1,0 +1,298 @@
+# Journal de développement
+
+## 2026-11-29 — Structure de base du site
+
+**Fichiers créés :**
+- `index.html` — Structure HTML sémantique (hero, nav, sections parcours/projets/contact, footer)
+- `css/style.css` — Reset CSS + variables CSS (design system complet) + composants de base
+- `js/main.js` — Point d'entrée JS (vide pour l'instant)
+- `data/parcours.json` — Données formation/expériences (4 entrées exemples)
+- `data/projets.json` — Données projets (3 entrées exemples)
+
+**Décisions :**
+- **Variables CSS centralisées** : toutes les couleurs, tailles, espacements, z-index dans `:root` → changer le thème = modifier un seul bloc
+- **Typo monospace** (IBM Plex Mono) pour l'ambiance ASCII, fallback système
+- **Grilles responsives** via `auto-fit` + `minmax()` → pas de media queries complexes pour les cartes
+- **Données externes (JSON)** : parcours et projets injectés via JS plus tard → ajouter un projet = éditer un fichier JSON, pas du HTML
+- **Canvas hero** préparé (`<canvas id="hero-canvas">`) pour l'effet "zoom lumineux" à venir
+- **Nav fixed** en haut à droite (bas à droite sur mobile)
+
+**Prochaine étape :** Charger les JSON et injecter le HTML dans les grilles (parcours + projets)
+
+---
+
+## 2026-11-29 — Chargement données + injection HTML
+
+**Fichiers modifiés :**
+- `js/main.js` — Logique complète : `fetch()` parallèle des 2 JSON, templates strings pour générer le HTML, injection dans les grilles
+- `css/style.css` — Styles pour les nouvelles classes `.parcours-card__*` et `.projet-card__*`
+
+**Ce qui fonctionne maintenant :**
+- Au chargement de la page (via serveur local), les 4 entrées parcours et 3 projets s'affichent
+- Cartes "Parcours" : icône, titre, lieu/période, description
+- Cartes "Projets" : image (placeholder 📷 si pas de fichier), titre, description, tags, liens Code/Démo
+- Gestion d'erreur silencieuse (console.log + grille vide si JSON inaccessible)
+
+**Décisions :**
+- **Templates strings** (pas de template engine) : simple, lisible, zéro dépendance
+- **`Promise.all`** pour charger les 2 JSON en parallèle → plus rapide
+- **`loading="lazy"`** sur les images projets → performance
+- **`rel="noopener"`** sur liens externes → sécurité
+- **Classes BEM-like** (`.parcours-card__titre`, `.projet-card__media`) : prévisibles, évitent les conflits
+
+**Prochaine étape :** Effet "zoom lumineux" sur le canvas hero (ASCII art qui grossit/s'illumine au survol souris)
+
+---
+
+## 2026-11-29 — Effet "Zoom lumineux" ASCII (Hero)
+
+**Fichiers modifiés :**
+- `css/style.css` — Variables CSS pour paramétrer l'effet (`--ascii-char-size`, `--ascii-cols`, `--ascii-glow-radius`, `--ascii-glow-scale`, `--ascii-char-set`, etc.)
+- `js/main.js` — Classe `AsciiGlowEffect` complète (≈150 lignes) : grille ASCII responsive, suivi souris, grossissement + coloration jaune locale, animation "respiration" subtile
+
+**Comportement :**
+- Fond hero : grille de caractères ASCII (palette `█▓▒░@%#*+=-:. `) quasi invisibles (opacité 0.15)
+- Au survol souris : dans un rayon de ~180px, les caractères **grossissent** (×2.5 max), **s'éclaircissent** (opacité → 1), **deviennent jaune** (#ffd700) et **changent vers des caractères plus denses** (plus "pleins")
+- Animation continue légère ("respiration") via `sin/cos` sur chaque caractère
+- Responsive : recalcul grille au resize (debounced 150ms)
+- Zéro dépendance, ~60fps natif via `requestAnimationFrame`
+
+**Décisions :**
+- **Variables CSS** pour tout paramétrer sans toucher au JS : change `--ascii-glow-radius: 300` pour agrandir la loupe, `--ascii-char-set` pour changer le style visuel
+- **Biais probabiliste** à la génération (`Math.random() ** 2`) : plus de caractères clairs (`.`, `:`) au repos → fond discret, lisible
+- **Interpolation couleur** : blanc cassé (#f5f5f5) → jaune (#ffd700) selon distance souris
+- **Changement de caractère** sous la loupe : index décalé vers le début du charset (caractères plus "pleins") → effet de "révélation"
+- **`ctx.scale()`** pour le grossissement : simple, performant, qualité native
+
+**Pour bidouiller :**
+| Paramètre | Variable CSS (dans `:root`) | Effet |
+|-----------|----------------------------|-------|
+| Taille caractères | `--ascii-char-size: 14px` | Plus grand = plus lisible, moins dense |
+| Rayon loupe | `--ascii-glow-radius: 180` | Zone d'influence de la souris |
+| Grossissement max | `--ascii-glow-scale: 2.5` | Facteur de zoom sous la souris |
+| Palette ASCII | `--ascii-char-set: "█▓▒░@%#*+=-:. "` | Style visuel (essaye `"@%#*+=-:. "`) |
+| Opacité repos | `--ascii-base-opacity: 0.15` | Visibilité du fond sans souris |
+| Vitesse animation | `--ascii-anim-speed: 0.02` | Rapidité de la "respiration" |
+
+**Prochaine étape :** Peaufiner le hero (titre en ASCII ?), ou passer à la section Projets (images réelles, hover plus riche), ou Contact/Footer.
+
+---
+
+## 2026-11-29 — Optimisation fluidité + Scroll fade (Étape 3.1)
+
+**Fichiers modifiés :**
+- `css/style.css` — `--ascii-char-size: 18px` (grille moins dense), nouvelles variables `--ascii-fade-start` / `--ascii-fade-end`, gradient `.hero::after` pour transition visuelle
+- `js/main.js` — Réécriture complète `AsciiGlowEffect` :
+  - **Render optimisé** : suppression de `save/translate/scale/restore` par caractère → dessin direct avec `fontSize` calculé (~10x plus fluide)
+  - **Scroll fade** : listener `scroll` throttlé via `requestAnimationFrame`, calcule `scrollProgress` (0→1), module `globalOpacity` entre `fadeStart` (0.6) et `fadeEnd` (1.0)
+  - **Variables CSS** : tous les paramètres pilotables sans toucher au JS
+
+**Résultat :**
+- Souris : effet loupe **beaucoup plus fluide/réactif** (60fps stable)
+- Scroll : l'ASCII **s'estompe progressivement** à partir de 60% du hero, invisible à 100%
+- Visuel : gradient au bas du hero pour transition douce vers la section Parcours
+- Grille : moins dense (18px vs 14px) → plus lisible, plus léger
+
+**Pour bidouiller (dans `css/style.css` → `:root`) :**
+| Variable | Défaut | Effet |
+|----------|--------|-------|
+| `--ascii-char-size` | `18px` | `14px` = plus dense, `24px` = plus aéré |
+| `--ascii-fade-start` | `0.6` | % scroll où le fade commence (0.4 = plus tôt) |
+| `--ascii-fade-end` | `1.0` | % scroll où l'ASCII est invisible (0.8 = plus tôt) |
+| `--ascii-base-opacity` | `0.12` | Visibilité au repos (0.05 = quasi invisible) |
+
+**Prochaine étape :** Three.js setup + scène 3D scroll-linked (Étape 3.2)
+
+---
+
+## 2026-11-29 — Traînée lumineuse souris (Mouse Trail)
+
+**Fichiers modifiés :**
+- `css/style.css` — 5 nouvelles variables CSS pour la traînée (`--ascii-trail-length`, `--ascii-trail-radius`, `--ascii-trail-opacity`, `--ascii-trail-fade`, `--ascii-trail-scale`)
+- `js/main.js` — `AsciiGlowEffect` enrichi :
+  - `mouseTrail[]` : historique des positions souris avec `life` (0→1)
+  - `mousemove` : push point + limite longueur (`trailLength`)
+  - `animate()` : decay exponentiel `life *= trailFade` par frame, nettoyage < 0.01
+  - `render()` : calcule `trailInfluence` pour chaque caractère (distance + life), combine avec `influence` souris (max), applique scale/opacité/couleur/caractère
+
+**Résultat :**
+- En bougeant la souris, une **traînée lumineuse jaune** suit le curseur
+- La traînée **s'estompe naturellement** (fondu exponentiel ~8% par frame)
+- Effet **subtil, fluide, élégant** — pas d'accumulation, pas de saccades
+- La loupe (souris actuelle) reste prioritaire si plus forte
+
+**Pour bidouiller (dans `css/style.css` → `:root`) :**
+| Variable | Défaut | Effet |
+|----------|--------|-------|
+| `--ascii-trail-length` | `20` | Nb points mémorisés (plus = traînée plus longue) |
+| `--ascii-trail-radius` | `120` | Rayon d'influence de la traînée (px) |
+| `--ascii-trail-opacity` | `0.35` | Intensité max de la traînée |
+| `--ascii-trail-fade` | `0.92` | Vitesse de fondu (0.9 = rapide, 0.98 = lent) |
+| `--ascii-trail-scale` | `1.8` | Grossissement max sur la traînée |
+
+**Prochaine étape :** Three.js setup + scène 3D scroll-linked (Étape 3.2)
+---
+
+## 2026-11-29 — Mise en place de CLAUDE.md
+
+**Fichiers créés / modifiés :**
+- `CLAUDE.md` — Créé : traduction anglaise de `.clinerules` + nouvelles règles (code et commentaires en anglais, Claude ne commit jamais, Claude doit contredire si une idée n'est pas réaliste) + feuille de route
+- `.gitignore` — Vidé : `.clinerules` est maintenant suivi par git
+- `JOURNAL.md`, `index.html` — Années corrigées (2025 → 2026)
+
+**Décisions :**
+- `CLAUDE.md` devient la référence (c'est le fichier que Claude Code lit automatiquement)
+- Langues : code/commentaires/noms en anglais, explications et journal en français
+- Feuille de route (pas encore commencée) : forme 3D en ASCII qui suit le scroll, refonte Projets/Parcours façon awwwards, page admin pour ajouter des projets
+
+**À décider :** supprimer `.clinerules` (doublon de `CLAUDE.md`) ?
+
+---
+
+## 2026-11-29 — Nettoyage, passage en anglais, découpage en modules
+
+**Fichiers supprimés :** `css/style.css`, `data/parcours.json`, `data/projets.json`, et l'effet ASCII 2D du hero (classe `AsciiGlowEffect`) — il sera remplacé par la scène Three.js.
+
+**Fichiers créés :**
+- `css/base.css` (variables, reset, utilitaires, composants communs), `css/layout.css` (nav, sections, contact, footer), `css/sections/hero.css`, `career.css`, `projects.css`
+- `js/data.js` (`loadData`), `js/sections/career.js` (`renderCareer`), `js/sections/projects.js` (`renderProjects`)
+- `data/career.json`, `data/projects.json` (clés en anglais)
+- Dossiers vides `js/hero/`, `assets/images/`, `assets/icons/` (avec un `.gitkeep` pour que git les garde)
+
+**Fichiers modifiés :** `index.html` (5 feuilles CSS, `<script type="module">`, ids/classes en anglais), `js/main.js` (réduit à un point d'entrée), `CLAUDE.md` (structure + feuille de route)
+
+**Décisions :**
+- Code, commentaires et noms en anglais ; contenu du site en français
+- Modules ES : un fichier par rôle (requis aussi par Three.js)
+- JSON : `etablissement`/`entreprise` fusionnés en `organization`, emojis retirés, `lienDemo` retiré (projets non web), `image: null` tant qu'il n'y a pas de capture
+- Three.js validé pour la future scène 3D ; page admin repoussée (on reste sur le JSON)
+
+**Prochaine étape :** définir précisément la scène 3D ASCII (forme, lumière, comportement au scroll)
+
+---
+
+## 2026-11-29 — Scène 3D, étape 1 : Three.js + sphère
+
+**Fichiers créés :**
+- `vendor/three/` — copie locale de Three.js 0.187.0 (`three.module.js` + `three.core.js` + licence)
+- `js/hero/scene.js` — scène 3D : caméra, sphère, 2 lumières, boucle de rendu ; réglages dans l'objet `CONFIG` en haut du fichier
+
+**Fichiers modifiés :**
+- `index.html` — import map (`"three"` → `vendor/three/three.module.js`) + `<canvas id="scene-canvas">`
+- `css/layout.css` — `.scene-canvas` : calque fixe plein écran derrière la page
+- `js/main.js` — lance la scène (dans un try/catch : sans WebGL, le reste du site marche)
+- `CLAUDE.md` — arborescence
+
+**Décisions :**
+- Three.js en copie locale (pas de CDN) : pas de dépendance à un service externe, version figée
+- Canvas `position: fixed` sur toute la page (et pas seulement dans le hero) : la sphère devra suivre le scroll jusqu'au Parcours
+- Réglages 3D dans un objet JS `CONFIG` plutôt qu'en variables CSS : Three.js lit des valeurs JS
+
+**Spécification validée pour la suite :** sphère à courbes de niveau ; souris (ordi uniquement) = lumière + légère rotation + effet loupe ; fond ASCII seulement sur le hero avec fondu vers le bas ; au scroll, la sphère pivote, glisse à droite (à moitié visible sur le Parcours) puis s'estompe avant les Projets ; sections en plein écran ; mobile : lumière fixe, scroll conservé.
+
+**Prochaine étape :** shader de conversion en ASCII
+
+---
+
+## 2026-11-29 — Scène 3D, étape 2 : rendu ASCII
+
+**Fichiers créés :**
+- `js/hero/ascii-pass.js` — convertit chaque image de la scène 3D en caractères : rendu dans une image cachée basse résolution (1 pixel = 1 cellule), « planche » de caractères dessinée au démarrage, shader qui choisit le caractère selon la luminosité
+
+**Fichiers modifiés :**
+- `js/hero/scene.js` — réglages ASCII dans `CONFIG` (`asciiCharset`, `asciiCellSize`, `asciiColor`), rendu via `asciiPass.render()` au lieu du rendu direct
+- `CLAUDE.md` — arborescence
+
+**Décisions :**
+- Palette ASCII classique `" .:-=+*#%@"`, cellules de 12px
+- Caractères gris-blanc ; plus c'est éclairé, plus le caractère est dense ET opaque ; le jaune est réservé à la lumière de la souris (étape 3)
+- Planche de caractères dessinée avec la police de la page → si on change de police, l'ASCII suit
+- Correction : `textureGrad` dans le shader pour supprimer de fines lignes grises aux bords des cellules
+
+**Prochaine étape :** courbes de niveau sur la sphère
+
+---
+
+## 2026-11-29 — Netteté de l'ASCII + courbes de niveau
+
+**Fichiers créés :**
+- `js/hero/contour-texture.js` — dessine 5 lignes ondulées sur une image 2048×1024 enroulée autour de la sphère (comme une carte sur un globe)
+
+**Fichiers modifiés :**
+- `js/hero/ascii-pass.js` — rendu « pixel-perfect » : la planche de caractères est dessinée à la taille exacte des cellules en pixels physiques, et le shader recopie les pixels un à un (`texelFetch`) au lieu de rétrécir des caractères dessinés en grand (→ flou)
+- `js/hero/scene.js` — plus de plafond de résolution (`maxPixelRatio` supprimé), texture des courbes sur la sphère, réglages `contour*` dans `CONFIG`, format de la caméra calé sur la grille de caractères (sphère parfaitement ronde)
+
+**Décisions :**
+- Courbes : 5 lignes, ondulées (2 sinusoïdes superposées), statiques, claires sur une sphère plus sombre
+- Taille de cellule passée à 20px (réglage fait par toi)
+
+**Prochaine étape :** lumière qui suit la souris + légère rotation + effet loupe (étape 3)
+
+---
+
+## 2026-11-29 — De l'ASCII au tramage (dithering)
+
+**Fichiers supprimés :** `js/hero/ascii-pass.js`
+
+**Fichiers créés :**
+- `js/hero/dither-pass.js` — tramage ordonné de Bayer : pour chaque carré, la luminosité de la scène est comparée à un seuil tiré d'une matrice 4×4 répétée sur l'écran ; au-dessus → carré gris (de la luminosité de la scène), en dessous → carré vide
+
+**Fichiers modifiés :**
+- `js/hero/scene.js` — utilise `createDitherPass`, réglages `ditherCellSize` / `ditherColor` dans `CONFIG`
+- `CLAUDE.md` — direction artistique (tramage au lieu d'ASCII, style cartographique), feuille de route, arborescence
+
+**Décisions :**
+- L'image de référence (`reference.png`) montre du tramage, pas des caractères → on remplace l'ASCII
+- Carrés de 4px, gris dégradés (pas 1-bit pur), matrice de Bayer 4×4
+- Plus besoin de planche de caractères : le code est plus simple
+- L'effet « loupe » sera à redéfinir pour des carrés (étape souris)
+
+**Prochaine étape :** souris : lumière + légère rotation + effet loupe
+
+---
+
+## 2026-11-29 — Tramage limité aux ombres (`ditherRange`)
+
+**Problème :** dans les zones sombres, des lignes et colonnes entières de carrés manquaient. C'est le fonctionnement normal du tramage de Bayer (il remplace les gris par des trous), mais pas l'effet voulu : on veut des carrés présents, juste plus sombres.
+
+**Fichiers modifiés :**
+- `js/hero/dither-pass.js` — nouveau paramètre `uDitherRange` : les seuils de Bayer sont ramenés entre 0 et cette valeur → au-dessus, tous les carrés sont allumés (seule la teinte varie) ; les trous n'apparaissent que dans les ombres
+- `js/hero/scene.js` — réglage `ditherRange: 0.35` dans `CONFIG`
+
+**Décision :** 0.35 par défaut (0 = aucun trou, 1 = tramage complet)
+
+---
+
+## 2026-11-29 — Grain du tramage (densité min/max)
+
+**Problème :** avec `ditherRange`, les zones éclairées étaient lisses (plus de grain), alors que la référence a une trame en damier/quinconce partout.
+
+**Fichiers modifiés :**
+- `js/hero/dither-pass.js` — la luminosité ne décide plus directement des trous : elle choisit une *densité* (part de carrés allumés) entre `uMinDensity` (zones sombres) et `uMaxDensity` (zones claires) ; dans les ombres profondes la densité s'efface vers 0 (`uShadowFade`). `ditherRange` supprimé.
+- `js/hero/scene.js` — réglages `ditherMinDensity: 0.5`, `ditherMaxDensity: 0.94`, `ditherShadowFade: 0.15`
+
+**Pourquoi ces valeurs :** avec la matrice de Bayer 4×4, 15/16 = un trou isolé (grain léger), 12/16 = trous en grille, 8/16 = damier parfait, 4/16 et moins = lignes/colonnes vides (l'effet qui gênait au départ). La densité ne descend donc jamais sous le damier, sauf dans les ombres.
+
+---
+
+## 2026-11-30 — Grille de points du hero + bouclier autour du curseur
+
+**Fichiers créés :**
+- `js/hero/dot-grid.js` — grille de carrés de 4px tous les 24px (Canvas 2D). Chaque point a une *cible* : sa place, ou le bord du bouclier si sa place est dedans ; un ressort amorti l'y emmène (effet élastique léger). Réglages dans son propre `CONFIG`.
+
+**Fichiers modifiés :**
+- `index.html` — `<canvas id="hero-dots">` dans le hero
+- `css/sections/hero.css` — `.hero-dots` : calque sous la scène 3D, fondu vers le bas via `mask-image` (`--dots-fade-start` / `--dots-fade-end`)
+- `js/main.js` — lance la grille (indépendante de WebGL)
+- `js/hero/dither-pass.js` — les carrés vides SUR la sphère sont peints de la couleur du fond (`uBackground`) pour masquer les points derrière ; couleurs passées « telles quelles » (`LinearSRGBColorSpace`)
+- `js/hero/scene.js` — transmet `--bg` au shader
+- `CLAUDE.md` — arborescence, direction artistique, feuille de route
+
+**Décisions :**
+- Idée « bouclier » (répulsion) à la place de l'effet loupe
+- Retour élastique léger, mouvement libre (pas calé sur la grille), espacement 24px, la grille défile avec le hero, rien sur mobile
+- Première version par *force* trop timide → remplacée par la version *cible* (disque vide net)
+- Mouvement indépendant de la fréquence de l'écran (60/120/144 Hz) grâce à `step`
+- Calcul en pause quand le hero n'est plus visible (`IntersectionObserver`)
+
+**Prochaine étape :** lumière qui suit la souris (sphère) + points éclairés au bord du bouclier + légère rotation

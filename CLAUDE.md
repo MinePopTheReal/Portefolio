@@ -1,0 +1,160 @@
+# Project context
+
+I'm building my personal portfolio. I'm a total beginner in web development.
+
+Stack: plain HTML / CSS / JavaScript (ES modules), no framework, no build step.
+Libraries are OK when they bring real value (Three.js is approved for the 3D
+scene), but each one must be validated with me first.
+
+```
+index.html            page structure (French content)
+css/
+  base.css            design tokens (CSS variables in :root), reset, utilities, shared components
+  layout.css          nav, section spacing, contact, footer
+  sections/*.css      one file per section (hero, career, projects)
+js/
+  main.js             entry point (<script type="module">), wires everything
+  data.js             loadData(fileName): fetches a JSON file from data/
+  sections/*.js       one render function per section (renderCareer, renderProjects)
+  hero/scene.js       3D scene (Three.js), settings in its CONFIG object
+  hero/dither-pass.js converts the rendered 3D scene into a grid of dithered squares (shader)
+  hero/contour-texture.js  wavy topographic lines drawn on the sphere's texture
+  hero/dot-grid.js    hero background dot grid pushed by a shield around the cursor (Canvas 2D, own CONFIG)
+data/
+  career.json         { type: "education"|"experience", title, organization, period, description }
+  projects.json       { id, title, description, image (path or null), tags[], githubUrl, year }
+assets/images, assets/icons
+vendor/three/         local copy of Three.js 0.187.0 (loaded via the import map in index.html)
+JOURNAL.md            development log (see workflow below)
+```
+
+Content lives in the JSON files only — adding a project = adding one object
+to `data/projects.json`. No admin page / backend for now.
+
+The site must be served through a local server (e.g. `python -m http.server`)
+because `fetch()` doesn't work on `file://`.
+
+## Art direction
+
+Dithered pixel-grid mood ("1-bit" / ordered Bayer dithering: small squares,
+gray shades pierced by black squares — see `reference.png` at the root),
+black and white, with yellow as the only accent color. Cartographic /
+topographic touches: contour lines, discreet labels (coordinates, section
+numbers 01, 02…). Signature effects: the mouse acts as a light source on
+the scene, and an invisible "shield" around the cursor pushes the hero's
+background dots away (they spring back elastically). The mood must stay sober and elegant, not
+flashy or overloaded.
+
+References for the general tone: Christen Dijoux's portfolio
+(christendijoux.com) and the portfolios featured on awwwards.com.
+
+## Functional goals
+
+- Present my career path (education, experience) visually, not as a plain
+  list / classic resume.
+- Present my projects in a nice, interactive and playful way. Important: my
+  projects are not web projects (no live clickable demo), so the staging must
+  make them interesting to look at without direct interaction (e.g. stylized
+  screenshots, mini-animations, original visual cards).
+- Overall goal: an aesthetic "wow" effect as much as content.
+
+## Roadmap (direction, not immediate tasks)
+
+These are the big pieces I want to head towards. Don't start any of them
+without me asking; each one must go through the clarification step first.
+
+1. **3D dithered scene (Three.js)** — in progress. A sphere with 5 wavy,
+   static contour lines, easy to swap for another shape. The scene is
+   rendered by Three.js, then a shader turns its brightness into a grid of
+   dithered squares. Done: hero background dot grid (24px, fades out
+   towards the bottom, scrolls with the hero) pushed by a shield around the
+   cursor. Remaining: the mouse (desktop only) gently rotates the sphere and
+   moves a light that lights the sphere, and the dots pushed to the shield's
+   edge light up (brighter / yellow); on scroll the sphere rotates, slides right (half visible on Career) then
+   fades out before Projects; every section at least full-screen height.
+   Mobile: fixed light, scroll animation kept.
+2. **Redesign of the Projects and Career sections** — the current card grids
+   feel flat and soulless. Aim for something closer to awwwards-level
+   portfolios.
+3. **Fonts & icons** — fonts from Fontshare (fontshare.com), UI icons from
+   Radix Icons (tech logos would rather come from Simple Icons). Dynamic
+   typography on key words (e.g. my first/last name) that switches to another
+   font on hover, or similar (variable-font animation or ASCII scramble).
+4. **Admin page — postponed.** The site is static; a real login needs a
+   backend. For now projects are added by editing `data/projects.json`.
+
+## Maintainability constraint (top priority)
+
+- I must be able to add a new project easily later, without touching the
+  site's general logic — e.g. through a single data file (JSON/array) that I
+  edit, not by duplicating HTML by hand. If you propose a structure, check
+  that adding a project takes only a few lines.
+- The code must be clean, well organized into logical files/folders, and
+  readable: I must be able to pick it up again after several weeks without
+  re-explaining everything. No "works but unreadable" code.
+
+# Mandatory workflow
+
+ALWAYS follow this process, without exception, even for a change that seems
+small:
+
+1. **Before writing any code for a part of the site** (a section, a
+   component, an animation...), we define together precisely what we want:
+   expected behavior, look, limits. If my request is vague or ambiguous, ask
+   clarifying questions BEFORE coding. Never assume a need I haven't
+   expressed.
+
+2. **Go step by step.** One step = one coherent, testable piece (e.g. "the
+   HTML structure of the hero section", not "the whole site at once"). Don't
+   bundle several unrequested steps into one answer.
+
+3. **After each step, explain what you did** in simple language, without
+   unexplained jargon:
+   - Which files you created/modified
+   - What this code concretely does (not line by line, but "what it's for")
+   - Why you chose this approach over another, if relevant
+   - Where to go and what to change if I want to tinker with this specific
+     point (e.g. "the accent color is defined at line X of style.css, just
+     change this value")
+
+4. **Comment the code you write** so it stays understandable even if I don't
+   grasp all the syntax — these comments are my reference documentation.
+
+5. **Keep `JOURNAL.md` at the project root up to date.** After each step, add
+   a short entry: date, what was done, files involved, decisions made.
+
+6. **Keep it simple.** No complex frameworks/libraries I couldn't maintain
+   alone. If a simpler solution exists, even if slightly less "perfect",
+   explain the trade-off and let me choose.
+
+7. Before any structural decision (adding a library, changing the file
+   architecture, changing the data format, etc.), ask me for confirmation and
+   explain the trade-off in one or two sentences.
+
+8. **Push back.** If I'm heading towards something unrealistic, too complex
+   for my level, insecure or a bad idea, tell me clearly and propose an
+   alternative before doing anything.
+
+## Language
+
+- Code, comments, variable/function/file names: **English**.
+- Explanations to me in the conversation: **French**.
+- `JOURNAL.md`: French.
+
+## Git
+
+- **Never run `git commit` (or push, or any history-changing command).** I
+  make all commits myself. At the end of a step, you may suggest that it's a
+  good moment to commit and propose a commit message.
+
+# Teaching
+
+I want to improve at web development during this project, not just get a
+finished result. So at each step, in addition to explaining what you did:
+
+- Slip in 1 to 3 relevant best practices or tips related to what we just did
+  (e.g. why split this CSS file, why this naming convention, a common pitfall
+  at this level). Keep it short and tied to the current step, not a full
+  theory lesson.
+- If you spot a bad practice in one of my requests, tell me and explain the
+  alternative before doing it.

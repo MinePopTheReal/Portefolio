@@ -1,0 +1,54 @@
+/* ============================================================
+   PROJECTS — project cards
+   (temporary layout: this section will be redesigned)
+   ============================================================ */
+
+/* Responsive grid: as many 320px+ columns as fit */
+.projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: var(--space-5);
+}
+
+/* Image area, fixed 16:10 ratio */
+.project-card__media {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    margin-bottom: var(--space-3);
+    overflow: hidden;
+    position: relative;
+}
+.project-card__media img {
+    width: 100%; height: 100%;
+    object-fit: cover; /* fills the area without distortion (crops if needed) */
+    transition: transform var(--transition-slow);
+}
+.project-card:hover .project-card__media img { transform: scale(1.03); }
+
+/* Shown when a project has no image */
+.project-card__placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+}
+
+.project-card__title { font-size: var(--fs-xl); font-weight: 600; margin-bottom: var(--space-1); }
+.project-card__year  { font-size: var(--fs-xs); color: var(--fg-muted); margin-bottom: var(--space-2); }
+.project-card__description {
+    font-size: var(--fs-base);
+    color: var(--fg-muted);
+    margin-bottom: var(--space-3);
+    line-height: var(--leading-relaxed);
+}
+
+.project-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
+
+.project-card__links {
+    display: flex;
+    gap: var(--space-3);
+    margin-top: var(--space-3);
+    font-size: var(--fs-sm);
+}

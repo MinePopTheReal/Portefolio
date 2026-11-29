@@ -1,0 +1,30 @@
+/* ============================================================
+   CAREER — education & experience cards
+   (temporary layout: this section will be redesigned)
+   ============================================================ */
+
+/* Responsive grid: as many 280px+ columns as fit, no media query needed */
+.career-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--space-4);
+}
+
+.career-card { display: flex; flex-direction: column; gap: var(--space-2); }
+
+/* Small "education" / "experience" label above the title */
+.career-card__type {
+    font-size: var(--fs-xs);
+    color: var(--fg-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+}
+.career-card__title        { font-size: var(--fs-lg); font-weight: 600; }
+.career-card__organization { font-size: var(--fs-sm); color: var(--accent); font-weight: 500; }
+.career-card__period       { font-size: var(--fs-xs); color: var(--fg-muted); }
+.career-card__description {
+    font-size: var(--fs-sm);
+    color: var(--fg-muted);
+    line-height: var(--leading-relaxed);
+    margin-top: auto; /* pushes the description to the bottom of the card */
+}
