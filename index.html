@@ -46,7 +46,7 @@
             <!-- Your name. PLACEHOLDER (8 + 8 letters): replace it with your real name.
                  js/hero/name-weight.js splits it into letters for the weight wave. -->
             <h1 class="hero-title" id="hero-title">Victoire Delacour</h1>
-            <!-- Map-label subtitle (PLACEHOLDER city and coordinates: replace them).
+            <!-- Map-label subtitle (PLACEHOLDER location and coordinates: replace them).
                  Each part stays in one piece; on mobile the parts stack. -->
             <p class="hero-subtitle">
                 <span class="hero-subtitle__part" data-i18n="hero.role">Développeur</span>
@@ -156,7 +156,7 @@
                     <ol class="projects-track" id="projects-track">
                         <!-- Filled by js/sections/projects.js from data/projects.json -->
                     </ol>
-                    <!-- Dithered fog on both sides, above the projects (js/sections/project-fog.js) -->
+                    <!-- Dithered "crumble" edges on both sides, above the projects (js/sections/project-fog.js) -->
                     <canvas class="projects-fog" id="projects-fog" aria-hidden="true"></canvas>
                 </div>
 
@@ -169,8 +169,8 @@
         </section>
 
         <!-- Contact: the "destination" at the end of the itinerary.
-             PLACEHOLDER e-mail and GitHub address: replace them here (each appears twice:
-             in href and in the text / data-email). -->
+             PLACEHOLDER e-mail and GitHub address: replace them here (the e-mail appears
+             3 times: href, text and data-email; GitHub once, in href). -->
         <section id="contact" class="section section--contact">
             <div class="container">
                 <header class="section-bar">
@@ -181,7 +181,7 @@
                     <span class="section-bar__info">N 45°45′ E 4°50′</span>
                 </header>
 
-                <!-- &nbsp; = non-breaking space: in French, "?" never goes alone to the next line -->
+                <!-- Translated text: data/i18n/*.json (\u00a0 there = non-breaking space, so "?" never goes alone to the next line) -->
                 <p class="contact-title" data-i18n="contact.title">Envie d'échanger&nbsp;?</p>
 
                 <!-- E-mail + copy button (js/sections/contact.js) -->

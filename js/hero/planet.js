@@ -3,13 +3,15 @@
    (used by scene.js)
 
    One "altitude" function gives a height for every point of the sphere:
-   - oceans are flat (altitude 0), continents rise gently above them;
+   - oceans are flat (altitude 0), continents stand on a small coastal
+     cliff, then rise gently inland;
    - the sphere's surface is pushed outwards by that altitude (relief), in
      "terraces": a small cliff at each contour level, like a model made of
      stacked layers, so the height reads clearly once dithered;
    - the texture draws contour lines at regular altitudes, like a
      topographic map: they follow the relief exactly, since both come
-     from the same function.
+     from the same function. It is also colored by altitude and shaded
+     (hillshade) so the height stays readable through the dithering.
 
    The altitude comes from "noise": random but smooth values (like
    clouds), computed in 3D on the sphere so there is no seam or pole

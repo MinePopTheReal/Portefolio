@@ -261,18 +261,16 @@
 }
 
 /* ------------------------------------------------------------
-   SECTIONS — shared vertical spacing + alternating backgrounds
+   SECTIONS — plain (non-pinned) sections: at least one screen tall.
+   Note: Career and Projects must keep NO background: the 3D layer sits
+   BEHIND the page content, so an opaque background would hide the sphere
+   (or cut it with a hard edge while it dissolves).
    ------------------------------------------------------------ */
 .section {
-    min-height: 100vh;           /* each section fills at least one screen */
+    min-height: 100vh;
     padding: var(--space-7) 0;
 }
-/* No background on Career and Projects: the 3D layer sits BEHIND the page
-   content, so an opaque background would hide the sphere (or cut it with a
-   hard edge while it dissolves). */
-.section--career   { background: transparent; }
-.section--projects { background: transparent; }
-.section--contact  { background: var(--bg); }
+.section--contact { background: var(--bg); }
 
 /* ------------------------------------------------------------
    FOOTER

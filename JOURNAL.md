@@ -486,3 +486,11 @@
 - **Transition** : les textes courts visibles se décodent (scramble) ; les paragraphes changent directement. Les titres des projets non courants restent brouillés.
 - Fichiers : `js/i18n.js` (nouveau), `js/ui/lang-switch.js` (nouveau), `data/i18n/fr.json` + `en.json` (nouveaux), `data/career.json`, `data/projects.json`, `index.html`, `css/layout.css`, `js/main.js`, `js/ui/nav.js`, `js/sections/career.js`, `js/sections/projects.js`, `js/sections/contact.js`, `js/effects/scramble.js` (nouveau `setText`), `js/data.js`, `CLAUDE.md`.
 - Limite connue : avant que le JS se charge (une fraction de seconde), la page s'affiche en français.
+
+## 2026-11-30 — Ménage : code et commentaires inutilisés
+
+- Vérifié automatiquement : exports JS tous importés, imports tous utilisés, clés de `CONFIG` toutes lues, classes CSS toutes utilisées sauf une.
+- Supprimé dans `css/base.css` : la classe `.visually-hidden` et 12 variables jamais lues (`--accent-dim`, `--fs-base`, `--fs-xl`, `--fs-3xl`, `--radius-*`, `--shadow-*`, `--z-modal`) — restes du tout premier design (cartes, ombres).
+- Supprimé dans `css/layout.css` : deux règles `background: transparent` sans effet (déjà la valeur par défaut) ; l'avertissement « pas de fond sur Parcours/Projets » est gardé en commentaire.
+- Commentaires corrigés : « (next step) » dans `scene.js`, en-tête de `planet.js` (falaise côtière, couleurs, ombrage), `--bg-elevated`, et 4 commentaires d'`index.html` (« fog » → bords qui s'effritent, e-mail présent 3 fois, lieu au lieu de ville, texte traduit).
+- Supprimé `assets/icons/.gitkeep` (le dossier contient maintenant des fichiers ; celui de `assets/images/` reste, le dossier est vide).

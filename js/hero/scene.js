@@ -127,7 +127,7 @@ export function initScene(canvas, { clearingElement } = {}) {
 
     // The sphere sits inside a "group" (an invisible container):
     // - the group tilts towards the mouse
-    // - the sphere itself will spin on scroll (next step)
+    // - the sphere itself spins on scroll
     // Keeping the two movements on separate objects stops them from interfering.
     const sphereGroup = new THREE.Group();
     sphereGroup.add(sphere);
