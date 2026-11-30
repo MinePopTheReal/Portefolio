@@ -5,6 +5,8 @@
 import * as THREE from 'three';
 import { createDitherPass } from './dither-pass.js';
 import { createContourTexture } from './contour-texture.js';
+import { pointer } from './pointer.js';
+import { getScrollProgress } from './scroll-progress.js';
 
 /* ------------------------------------------------------------
    SETTINGS — tweak the scene from here
@@ -30,6 +32,22 @@ const CONFIG = {
     keyLightIntensity: 2.5,
     keyLightPosition: [2, 2, 3], // x (right), y (up), z (towards the viewer)
     ambientIntensity: 0.08,      // faint light everywhere, so the dark side isn't pure black
+
+    // Mouse (desktop only)
+    mouseLightRange: 4,          // how far the light moves with the cursor (3D units)
+    mouseTiltMax: 12,            // max tilt of the sphere towards the cursor (degrees)
+    mouseSmoothing: 0.06,        // how fast light & tilt catch up with the cursor (0 → 1, lower = smoother)
+
+    // Scroll choreography (timing is set in scroll-progress.js)
+    scrollSpin: 180,             // degrees the sphere spins on itself while sliding right (180 = half a turn)
+    scrollEndX: 1,               // final position: 0 = center, 1 = center on the right edge (half visible)
+    narrowScreenWidth: 768,      // below this width (px), "mobile" settings apply
+    narrowEndScale: 0.55,        // on mobile, sphere size once on the right (1 = unchanged)
+    maxScreenShare: 0.8,         // the sphere never takes more than this share of the screen width
+    // Smoothing: the sphere follows the scroll with a spring (delay + a little inertia).
+    // With 0.014 / 0.84 it reaches 90% of its target in ~0.4s and overshoots by ~2%.
+    scrollStiffness: 0.014,      // how fast it catches up with the scroll (lower = more delay)
+    scrollDamping: 0.84,         // closer to 1 = more inertia / overshoot, lower = calmer
 
     // Dithering (grid of small squares)
     ditherCellSize: 4,           // size of one square, in CSS pixels
@@ -75,10 +93,17 @@ export function initScene(canvas) {
         roughness: 0.9, // matte, no shiny reflections
     });
     const sphere = new THREE.Mesh(geometry, material);
-    scene.add(sphere);
+
+    // The sphere sits inside a "group" (an invisible container):
+    // - the group tilts towards the mouse
+    // - the sphere itself will spin on scroll (next step)
+    // Keeping the two movements on separate objects stops them from interfering.
+    const sphereGroup = new THREE.Group();
+    sphereGroup.add(sphere);
+    scene.add(sphereGroup);
 
     // Main light: parallel rays coming from one direction (like the sun).
-    // This light will follow the mouse in a later step.
+    // It follows the mouse (see updateMouseEffects below).
     const keyLight = new THREE.DirectionalLight(CONFIG.keyLightColor, CONFIG.keyLightIntensity);
     keyLight.position.set(...CONFIG.keyLightPosition);
     scene.add(keyLight);
@@ -112,9 +137,149 @@ export function initScene(canvas) {
     window.addEventListener('resize', resize);
     resize();
 
-    // Render loop: redraws the scene on every screen refresh (~60 times/s).
-    // Needed later for animations (mouse, scroll).
-    renderer.setAnimationLoop(() => {
+    /* ---------- Scroll: slide right, spin, then dissolve ---------- */
+
+    // Smoothed progress actually used to place the sphere. They chase the
+    // real scroll progress with a spring, instead of copying it directly.
+    const smooth = {
+        travel: 0, travelSpeed: 0,
+        dissolve: 0, dissolveSpeed: 0,
+        isStarted: false,
+    };
+
+    /**
+     * Moves one smoothed value towards its target with a damped spring
+     * (same physics as the dots of the hero: pull + speed loss).
+     * @param {string} key - 'travel' or 'dissolve'
+     * @param {number} target - real progress from the scroll
+     * @param {number} step - frame duration, in 60fps frames
+     */
+    function springTowards(key, target, step) {
+        const speedKey = key + 'Speed';
+        smooth[speedKey] += (target - smooth[key]) * CONFIG.scrollStiffness * step;
+        smooth[speedKey] *= Math.pow(CONFIG.scrollDamping, step);
+        smooth[key] += smooth[speedKey] * step;
+
+        // A spring gets closer and closer to its target but never lands on it
+        // exactly (e.g. 0.0000008 instead of 0). Once it's very close and almost
+        // still, snap it to the target so "0" really means 0.
+        if (Math.abs(target - smooth[key]) < 0.0005 && Math.abs(smooth[speedKey]) < 0.0005) {
+            smooth[key] = target;
+            smooth[speedKey] = 0;
+        }
+    }
+
+    /**
+     * Places, spins and dissolves the sphere according to the scroll position.
+     * @param {number} step - frame duration, in 60fps frames
+     * @returns {number} dissolve amount (1 = sphere fully gone)
+     */
+    function updateScrollEffects(step) {
+        const target = getScrollProgress();
+
+        if (!smooth.isStarted) {
+            // First frame (e.g. page reloaded halfway down): start in place, no animation
+            smooth.travel = target.travel;
+            smooth.dissolve = target.dissolve;
+            smooth.isStarted = true;
+        } else {
+            springTowards('travel', target.travel, step);
+            springTowards('dissolve', target.dissolve, step);
+        }
+
+        // travel may overshoot a tiny bit (inertia); dissolve must stay between 0 and 1
+        const travel = smooth.travel;
+        const dissolve = THREE.MathUtils.clamp(smooth.dissolve, 0, 1);
+
+        // How much of the 3D world is visible at the sphere's depth (z = 0).
+        // tan(half field of view) × distance = half the visible height.
+        const visibleHalfHeight = CONFIG.cameraDistance * Math.tan(THREE.MathUtils.degToRad(CONFIG.cameraFov / 2));
+        const visibleHalfWidth = visibleHalfHeight * camera.aspect;
+
+        // Size: shrink on narrow screens so the sphere fits, and shrink more
+        // on mobile as it slides right (so it covers less of the text)
+        const fitScale = Math.min(1, (CONFIG.maxScreenShare * visibleHalfWidth) / CONFIG.sphereRadius);
+        const isNarrow = canvas.clientWidth < CONFIG.narrowScreenWidth;
+        const endScale = isNarrow ? CONFIG.narrowEndScale : 1;
+        sphereGroup.scale.setScalar(fitScale * THREE.MathUtils.lerp(1, endScale, travel));
+
+        // Slide right: from the center (x = 0) to the right edge of the screen
+        sphereGroup.position.x = travel * CONFIG.scrollEndX * visibleHalfWidth;
+
+        // Spin on itself around the vertical axis
+        sphere.rotation.y = THREE.MathUtils.degToRad(CONFIG.scrollSpin) * travel;
+
+        ditherPass.setDissolve(dissolve);
+        return dissolve;
+    }
+
+    /* ---------- Mouse: light follows the cursor, sphere tilts towards it ---------- */
+    const restLightPosition = new THREE.Vector3(...CONFIG.keyLightPosition);
+    const targetLightPosition = new THREE.Vector3();
+    const sphereOnScreen = new THREE.Vector3();
+    const maxTilt = THREE.MathUtils.degToRad(CONFIG.mouseTiltMax);
+
+    /**
+     * Moves the light and tilts the sphere a little closer to where the
+     * mouse is. Called every frame.
+     * @param {number} step - frame duration, in 60fps frames
+     */
+    function updateMouseEffects(step) {
+        let targetTiltX = 0; // rest position when there's no mouse
+        let targetTiltY = 0;
+        targetLightPosition.copy(restLightPosition);
+
+        if (pointer.isActive) {
+            // Cursor in "normalized" screen coordinates: -1 (left / bottom) → 1 (right / top)
+            const mouseX = (pointer.clientX / canvas.clientWidth) * 2 - 1;
+            const mouseY = -(pointer.clientY / canvas.clientHeight) * 2 + 1;
+
+            // Sphere center in the same coordinates (project = 3D position → screen position).
+            // Measuring from the sphere keeps the effect right when it moves on scroll.
+            sphereOnScreen.setFromMatrixPosition(sphereGroup.matrixWorld).project(camera);
+            const dx = THREE.MathUtils.clamp(mouseX - sphereOnScreen.x, -1, 1);
+            const dy = THREE.MathUtils.clamp(mouseY - sphereOnScreen.y, -1, 1);
+
+            // Light comes from the cursor's direction (stays in front of the sphere)
+            targetLightPosition.set(dx * CONFIG.mouseLightRange, dy * CONFIG.mouseLightRange, restLightPosition.z);
+
+            // The sphere's front turns towards the cursor
+            targetTiltY = dx * maxTilt;   // left / right = turn around the vertical axis
+            targetTiltX = -dy * maxTilt;  // up / down = turn around the horizontal axis
+        }
+
+        // Smooth follow: each frame, cover a share of the remaining distance.
+        // Math.pow(...) keeps the same speed whatever the screen's refresh rate.
+        const follow = 1 - Math.pow(1 - CONFIG.mouseSmoothing, step);
+        keyLight.position.lerp(targetLightPosition, follow); // lerp = move part of the way
+        sphereGroup.rotation.x += (targetTiltX - sphereGroup.rotation.x) * follow;
+        sphereGroup.rotation.y += (targetTiltY - sphereGroup.rotation.y) * follow;
+    }
+
+    // Render loop: redraws the scene on every screen refresh (~60 times/s)
+    let lastTime = performance.now();
+    let isCleared = false; // true once the canvas has been emptied after the sphere dissolved
+
+    renderer.setAnimationLoop((now) => {
+        // step = this frame's duration counted in 60fps frames (1 at 60fps, 0.5 at 120fps)
+        const step = Math.min((now - lastTime) / (1000 / 60), 3);
+        lastTime = now;
+
+        const dissolve = updateScrollEffects(step);
+
+        // Sphere fully dissolved (we're further down the page): empty the canvas
+        // once, then skip all the 3D work until we scroll back up.
+        if (dissolve >= 0.999) {
+            if (!isCleared) {
+                renderer.setRenderTarget(null);
+                renderer.clear();
+                isCleared = true;
+            }
+            return;
+        }
+        isCleared = false;
+
+        updateMouseEffects(step);
         ditherPass.render(scene, camera);
     });
 }

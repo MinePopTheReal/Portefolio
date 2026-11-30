@@ -15,13 +15,18 @@ css/
 js/
   main.js             entry point (<script type="module">), wires everything
   data.js             loadData(fileName): fetches a JSON file from data/
-  sections/*.js       one render function per section (renderCareer, renderProjects)
+  sections/career.js  Career "map itinerary" pinned while scrolling (initCareer, own CONFIG)
+  sections/projects.js renderProjects
+  effects/scramble.js scrambleText(element, text): reusable "decoding" text effect
   hero/scene.js       3D scene (Three.js), settings in its CONFIG object
   hero/dither-pass.js converts the rendered 3D scene into a grid of dithered squares (shader)
   hero/contour-texture.js  wavy topographic lines drawn on the sphere's texture
   hero/dot-grid.js    hero background dot grid pushed by a shield around the cursor (Canvas 2D, own CONFIG)
+  hero/pointer.js     shared mouse position (mouse only, ignored on touch screens)
+  hero/scroll-progress.js  scroll position → travel / dissolve progress (0 → 1), timing settings
 data/
-  career.json         { type: "education"|"experience", title, organization, period, description }
+  career.json         { type: "education"|"experience", title, organization, period, coordinates, description }
+                      (displayed in the file's order: oldest first; coordinates e.g. "N 45°45′ E 4°50′")
   projects.json       { id, title, description, image (path or null), tags[], githubUrl, year }
 assets/images, assets/icons
 vendor/three/         local copy of Three.js 0.187.0 (loaded via the import map in index.html)
@@ -63,19 +68,27 @@ References for the general tone: Christen Dijoux's portfolio
 These are the big pieces I want to head towards. Don't start any of them
 without me asking; each one must go through the clarification step first.
 
-1. **3D dithered scene (Three.js)** — in progress. A sphere with 5 wavy,
+1. **3D dithered scene (Three.js)** — done (fine-tuning possible). A sphere with 5 wavy,
    static contour lines, easy to swap for another shape. The scene is
    rendered by Three.js, then a shader turns its brightness into a grid of
    dithered squares. Done: hero background dot grid (24px, fades out
    towards the bottom, scrolls with the hero) pushed by a shield around the
-   cursor. Remaining: the mouse (desktop only) gently rotates the sphere and
-   moves a light that lights the sphere, and the dots pushed to the shield's
-   edge light up (brighter / yellow); on scroll the sphere rotates, slides right (half visible on Career) then
-   fades out before Projects; every section at least full-screen height.
-   Mobile: fixed light, scroll animation kept.
-2. **Redesign of the Projects and Career sections** — the current card grids
-   feel flat and soulless. Aim for something closer to awwwards-level
-   portfolios.
+   cursor; mouse light + slight tilt of the sphere; yellow ring of dots at
+   the shield's edge (yellow only there), with a fading trail. On scroll:
+   the sphere spins half a turn around its vertical axis, slides right (half
+   visible on Career, same size), pauses, then dissolves into the dither
+   pattern as Projects comes up; every section at least full-screen height;
+   Career and Projects have transparent backgrounds (the 3D layer is behind
+   the content). Mobile: fixed light, the sphere fits the screen and gets
+   smaller as it slides right. The Career redesign must keep the right side
+   of the screen free for the half-visible sphere.
+2. **Redesign of the Projects and Career sections** — awwwards-level.
+   Career: done — "map itinerary" pinned on screen (CSS sticky) while
+   scrolling: a dashed line fills in yellow and reveals steps one by one
+   (scramble effect), top bar "02 · PARCOURS — 02/04 — coordinates of the
+   current step", descriptions open on hover (desktop) / click (all),
+   content on the left ~58% (sphere on the right). Projects: to do (the
+   current card grid feels flat).
 3. **Fonts & icons** — fonts from Fontshare (fontshare.com), UI icons from
    Radix Icons (tech logos would rather come from Simple Icons). Dynamic
    typography on key words (e.g. my first/last name) that switches to another

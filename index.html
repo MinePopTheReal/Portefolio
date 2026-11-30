@@ -48,12 +48,30 @@
     </nav>
 
     <main>
-        <!-- Career: education + experience -->
-        <section id="career" class="section section--career">
-            <div class="container">
-                <h2 class="section-title">Parcours</h2>
-                <div class="career-grid" id="career-grid">
-                    <!-- Filled by js/sections/career.js from data/career.json -->
+        <!-- Career: a "map itinerary" pinned on screen while scrolling.
+             The section is taller than the screen (height set by career.js);
+             .career-window stays stuck to the screen during that scroll. -->
+        <section id="career" class="section--career">
+            <div class="career-window">
+                <div class="container career-layout">
+                    <!-- Top bar: section number, step counter, coordinates of the current step -->
+                    <header class="career-bar">
+                        <h2 class="career-bar__title">02 · Parcours</h2>
+                        <span class="career-bar__rule" aria-hidden="true"></span>
+                        <span class="career-bar__counter" id="career-counter">00/00</span>
+                        <span class="career-bar__rule" aria-hidden="true"></span>
+                        <span class="career-bar__coordinates" id="career-coordinates"></span>
+                    </header>
+
+                    <!-- Itinerary: vertical line + one step per entry -->
+                    <div class="career-route">
+                        <div class="career-route__line" aria-hidden="true">
+                            <div class="career-route__fill" id="career-fill"></div>
+                        </div>
+                        <ol class="career-steps" id="career-steps">
+                            <!-- Filled by js/sections/career.js from data/career.json -->
+                        </ol>
+                    </div>
                 </div>
             </div>
         </section>

@@ -1,0 +1,55 @@
+/* ============================================================
+   SCRAMBLE — "decoding" text effect: random characters that settle,
+   from left to right, into the final text (like a terminal).
+
+   Usage:  import { scrambleText } from '../effects/scramble.js';
+           scrambleText(element, 'New text');
+   ============================================================ */
+
+// Characters used while scrambling
+const GLYPHS = '!<>-_/[]{}=+*^?#01';
+
+// Visitors who asked their system to "reduce motion" get the text directly
+const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Animation currently running on each element (to stop it if a new one starts).
+// WeakMap = a list "element → value" that forgets elements removed from the page.
+const runningAnimations = new WeakMap();
+
+/**
+ * Animates an element's text towards finalText.
+ * @param {HTMLElement} element
+ * @param {string} finalText
+ * @param {Object} [options]
+ * @param {number} [options.duration=600] - total duration in milliseconds
+ */
+export function scrambleText(element, finalText, { duration = 600 } = {}) {
+    cancelAnimationFrame(runningAnimations.get(element));
+
+    if (prefersReducedMotion.matches) {
+        element.textContent = finalText;
+        return;
+    }
+
+    const start = performance.now();
+
+    function frame(now) {
+        const progress = Math.min(1, (now - start) / duration);
+        // Number of characters already "settled" (final), from the left
+        const settledCount = Math.floor(progress * finalText.length);
+
+        let text = finalText.slice(0, settledCount);
+        for (let i = settledCount; i < finalText.length; i++) {
+            const char = finalText[i];
+            // Keep spaces as spaces, so words keep their shape while decoding
+            text += char === ' ' ? ' ' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        }
+        element.textContent = text;
+
+        if (progress < 1) {
+            runningAnimations.set(element, requestAnimationFrame(frame));
+        }
+    }
+
+    runningAnimations.set(element, requestAnimationFrame(frame));
+}

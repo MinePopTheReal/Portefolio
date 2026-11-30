@@ -1,30 +1,221 @@
 /* ============================================================
-   CAREER — education & experience cards
-   (temporary layout: this section will be redesigned)
+   CAREER — "map itinerary" pinned on screen while scrolling
+   (behavior in js/sections/career.js)
    ============================================================ */
 
-/* Responsive grid: as many 280px+ columns as fit, no media query needed */
-.career-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--space-4);
+/* The section is taller than the screen: one screen + the scroll distance
+   needed to go through the steps (--career-extra-screens is set by career.js). */
+.section--career {
+    position: relative;
+    height: calc(100vh + var(--career-extra-screens, 2) * 100vh);
 }
 
-.career-card { display: flex; flex-direction: column; gap: var(--space-2); }
+/* Stays stuck to the screen while the section scrolls past */
+.career-window {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;
+    padding-top: 18vh;
+}
 
-/* Small "education" / "experience" label above the title */
-.career-card__type {
+/* Content uses the left part of the screen: the sphere is on the right */
+.career-bar,
+.career-route {
+    max-width: min(640px, 58%);
+}
+
+/* ------------------------------------------------------------
+   TOP BAR — "02 · PARCOURS ──── 02/04 ──── N 45°45′ E 4°50′"
+   ------------------------------------------------------------ */
+.career-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
     font-size: var(--fs-xs);
-    color: var(--fg-muted);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    letter-spacing: 0.1em;
+    color: var(--fg-muted);
 }
-.career-card__title        { font-size: var(--fs-lg); font-weight: 600; }
-.career-card__organization { font-size: var(--fs-sm); color: var(--accent); font-weight: 500; }
-.career-card__period       { font-size: var(--fs-xs); color: var(--fg-muted); }
-.career-card__description {
+.career-bar__title {
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--fg);
+}
+/* Thin horizontal lines between the labels; flex: 1 = they share the free space */
+.career-bar__rule {
+    flex: 1;
+    min-width: var(--space-3);
+    height: 1px;
+    background: var(--border);
+}
+.career-bar__counter {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums; /* digits of equal width: no jitter while scrambling */
+}
+.career-bar__coordinates { white-space: nowrap; }
+
+/* ------------------------------------------------------------
+   ROUTE — dashed vertical line, filled in yellow as you scroll
+   ------------------------------------------------------------ */
+.career-route {
+    --marker-x: 7px;                 /* horizontal position of the line and markers */
+    position: relative;
+    padding-left: var(--space-6);    /* room for the line on the left */
+    /* When the list slides up (long lists, opened descriptions), whatever goes
+       above the route is cut off with a short fade, so it never covers the top bar.
+       The small top padding leaves room for the first marker. */
+    padding-top: var(--space-2);
+    overflow: hidden;
+    mask-image: linear-gradient(to bottom, transparent 0, black var(--space-4));
+}
+
+/* Position and height are set by career.js (from the first to the last marker) */
+.career-route__line {
+    position: absolute;
+    left: var(--marker-x);
+    border-left: 1px dashed var(--border);
+}
+.career-route__fill {
+    position: absolute;
+    top: 0;
+    left: -1px;
+    width: 1px;
+    background: var(--accent);
+}
+
+/* ------------------------------------------------------------
+   STEPS
+   ------------------------------------------------------------ */
+.career-steps {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+}
+
+.career-step { position: relative; }
+
+/* Diamond marker on the line: empty (not reached) → filled yellow (reached) */
+.career-step__marker {
+    position: absolute;
+    top: 0.3em;
+    left: calc(var(--marker-x) - var(--space-6));
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--fg-muted);
+    background: var(--bg);
+    transform: translateX(-50%) rotate(45deg);
+    transition: background var(--transition-base), border-color var(--transition-base);
+}
+.career-step.is-reached .career-step__marker {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+/* The clickable part (a <button>, so it works with the keyboard too) */
+.career-step__header {
+    display: grid;
+    gap: var(--space-1);
+    width: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+.career-step__header:focus-visible {
+    outline: 1px solid var(--accent);
+    outline-offset: 6px;
+}
+
+.career-step__meta {
+    display: flex;
+    gap: var(--space-3);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    color: var(--fg-muted);
+}
+.career-step__number { color: var(--fg); }
+.career-step__toggle {
+    margin-left: auto;
+    transition: transform var(--transition-base);
+}
+
+.career-step__title {
+    font-size: clamp(1.25rem, 2.4vw, 2rem); /* grows with the screen, between 1.25rem and 2rem */
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+}
+.career-step__organization {
     font-size: var(--fs-sm);
     color: var(--fg-muted);
+}
+
+/* Not reached yet: only the number and marker are visible */
+.career-step__period,
+.career-step__toggle,
+.career-step__title,
+.career-step__organization {
+    opacity: 0;
+    transition: opacity var(--transition-slow);
+}
+.career-step.is-reached :is(.career-step__period, .career-step__toggle, .career-step__title, .career-step__organization) {
+    opacity: 1;
+}
+.career-step.is-current .career-step__title { color: var(--fg); }
+.career-step.is-reached:not(.is-current) .career-step__title { color: var(--fg-muted); }
+
+/* ------------------------------------------------------------
+   DETAILS — closed by default; open on hover (desktop) or click
+   Trick: animating grid rows from 0fr to 1fr animates the height
+   to the content's natural size.
+   ------------------------------------------------------------ */
+.career-step__details {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows var(--transition-slow);
+}
+.career-step__details-inner { overflow: hidden; }
+
+.career-step.is-open .career-step__details { grid-template-rows: 1fr; }
+.career-step.is-open .career-step__toggle { transform: rotate(45deg); } /* "+" becomes "×" */
+
+/* Hover only on devices with a real mouse (not on touch screens) */
+@media (hover: hover) {
+    .career-step.is-reached:hover .career-step__details { grid-template-rows: 1fr; }
+    .career-step.is-reached:hover .career-step__toggle { transform: rotate(45deg); }
+    .career-step.is-reached:hover .career-step__title { color: var(--fg); }
+}
+
+/* Only reached steps can be opened */
+.career-step:not(.is-reached) .career-step__details { grid-template-rows: 0fr; }
+.career-step:not(.is-reached) .career-step__header { cursor: default; }
+
+.career-step__type {
+    padding-top: var(--space-3);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.career-step__description {
+    max-width: 48ch; /* ~48 characters per line: comfortable to read */
+    padding-top: var(--space-1);
+    font-size: var(--fs-sm);
     line-height: var(--leading-relaxed);
-    margin-top: auto; /* pushes the description to the bottom of the card */
+    color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------
+   MOBILE — full width (the sphere is smaller there)
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+    .career-window { padding-top: 12vh; }
+    .career-bar,
+    .career-route { max-width: none; }
+    .career-bar { flex-wrap: wrap; }
 }

@@ -44,9 +44,15 @@
 /* ------------------------------------------------------------
    SECTIONS — shared vertical spacing + alternating backgrounds
    ------------------------------------------------------------ */
-.section { padding: var(--space-7) 0; }
-.section--career   { background: var(--bg); }
-.section--projects { background: var(--bg-elevated); }
+.section {
+    min-height: 100vh;           /* each section fills at least one screen */
+    padding: var(--space-7) 0;
+}
+/* No background on Career and Projects: the 3D layer sits BEHIND the page
+   content, so an opaque background would hide the sphere (or cut it with a
+   hard edge while it dissolves). */
+.section--career   { background: transparent; }
+.section--projects { background: transparent; }
 .section--contact  { background: var(--bg); text-align: center; }
 
 /* ------------------------------------------------------------

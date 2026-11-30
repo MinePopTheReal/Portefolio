@@ -296,3 +296,80 @@
 - Calcul en pause quand le hero n'est plus visible (`IntersectionObserver`)
 
 **Prochaine étape :** lumière qui suit la souris (sphère) + points éclairés au bord du bouclier + légère rotation
+
+---
+
+## 2026-11-30 — Souris : lumière, inclinaison de la sphère, anneau jaune
+
+**Fichiers créés :**
+- `js/hero/pointer.js` — position de la souris partagée entre la grille et la scène 3D (souris uniquement, ignore le tactile)
+
+**Fichiers modifiés :**
+- `js/hero/scene.js` — la sphère est dans un `Group` (le groupe s'incline vers la souris ; la sphère tournera au scroll) ; la lumière vient de la direction du curseur *par rapport au centre de la sphère* ; suivi fluide indépendant de la fréquence d'écran ; retour au repos quand la souris quitte la fenêtre. Réglages `mouseLightRange`, `mouseTiltMax` (12°), `mouseSmoothing`.
+- `js/hero/dot-grid.js` — utilise `pointer.js` ; les points au bord du bouclier passent progressivement au jaune (`--accent`) sur `glowWidth` px
+- `CLAUDE.md` — arborescence, feuille de route
+
+**Décisions :**
+- Jaune uniquement sur l'anneau de points du bouclier (la sphère reste en gris)
+- Scroll (étape suivante) : demi-tour autour de l'axe vertical, glisse à droite à moitié visible, même taille, puis se dissout dans la trame avant les Projets ; sur mobile la sphère rétrécit en glissant
+
+---
+
+## 2026-11-30 — Traînée lumineuse + chorégraphie au scroll
+
+**Fichiers créés :**
+- `js/hero/scroll-progress.js` — transforme la position de scroll en deux progressions de 0 à 1 : `travel` (la sphère glisse à droite) et `dissolve` (elle se dissout). Réglages de timing dans son `CONFIG`.
+
+**Fichiers modifiés :**
+- `js/hero/dot-grid.js` — chaque point garde sa lueur jaune un instant (`trailFade`) → traînée derrière le curseur
+- `js/hero/scene.js` — `updateScrollEffects()` : glisse à droite (centre sur le bord droit = moitié visible), demi-tour sur l'axe vertical, taille adaptée aux écrans étroits (`maxScreenShare`) et réduite sur mobile (`narrowEndScale`) ; canvas vidé une fois et calculs 3D en pause quand la sphère est entièrement dissoute
+- `js/hero/dither-pass.js` — `uDissolve` / `setDissolve()` : baisse la densité de la trame → les carrés disparaissent un à un dans l'ordre de Bayer
+- `css/layout.css` — sections `min-height: 100vh` ; fonds de Parcours et Projets transparents (sinon ils cachent la sphère, le calque 3D étant derrière le contenu)
+- `CLAUDE.md` — arborescence, feuille de route
+
+**Décisions :**
+- Timing : arrivée à droite quand le haut du Parcours est à 30 % de l'écran, pause pendant la lecture, dissolution quand le haut des Projets passe de 90 % à 40 %
+- Première version : la dissolution commençait juste après l'arrivée (Parcours ~1 écran de haut) → ajout d'une pause
+- Le fond alterné de la section Projets est retiré pour l'instant (la refonte redéfinira le style des sections)
+- Tests : captures réelles à différentes positions de scroll via le protocole DevTools de Chromium
+
+**À prévoir :** la refonte du Parcours doit laisser la droite de l'écran libre (la sphère y est à moitié visible, actuellement derrière les cartes)
+
+---
+
+## 2026-11-30 — Mouvement au scroll adouci (retard + inertie)
+
+**Fichiers modifiés :**
+- `js/hero/scene.js` — la sphère ne copie plus directement la progression du scroll : deux valeurs lissées (`travel`, `dissolve`) la suivent avec un ressort amorti (`springTowards`). Au premier affichage elles partent directement à la bonne valeur (pas d'animation si la page est rechargée au milieu). Réglages `scrollStiffness: 0.014`, `scrollDamping: 0.84`.
+
+**Décisions :**
+- Réglage choisi par simulation numérique de la réponse du ressort : ~0,4 s pour atteindre 90 % de la cible, dépassement ~2 % (« tout petit peu d'inertie ») ; les premières valeurs (0.05 / 0.78) étaient trop vives (0,2 s) avec 10 % de dépassement
+- La sphère passe derrière les cartes opaques du Parcours : volontairement laissé tel quel jusqu'à la refonte
+
+---
+
+## 2026-11-30 — Refonte du Parcours : itinéraire cartographique épinglé
+
+**Fichiers créés :**
+- `js/effects/scramble.js` — `scrambleText(element, texte)` : effet « décodage » (caractères aléatoires qui se fixent de gauche à droite), réutilisable ; désactivé si le visiteur a demandé de réduire les animations
+
+**Fichiers modifiés :**
+- `index.html` — nouvelle structure du Parcours : fenêtre épinglée, barre du haut (titre, compteur, coordonnées), itinéraire (ligne + liste)
+- `js/sections/career.js` — réécrit (`initCareer`) : génère les étapes ; la hauteur de la section dépend du nombre d'étapes ; au scroll, la ligne se remplit, les étapes atteintes apparaissent avec brouillage, compteur et coordonnées se mettent à jour ; clic = ouvrir/fermer la description (`aria-expanded`) ; liste qui glisse vers le haut si elle dépasse
+- `css/sections/career.css` — réécrit : `position: sticky`, barre, ligne pointillée + remplissage jaune, losanges, descriptions animées (astuce `grid-template-rows: 0fr → 1fr`), survol seulement sur appareils avec souris (`@media (hover: hover)`), mobile pleine largeur
+- `data/career.json` — ordre chronologique (plus ancien d'abord) + champ `coordinates`
+- `js/main.js` — `initCareer` au lieu de `renderCareer`
+- `CLAUDE.md` — arborescence, format des données, feuille de route
+
+**Décisions :**
+- Concept « itinéraire » + idée « fenêtre épinglée » (scrollytelling) ; barre du haut = n° de section + compteur + coordonnées GPS de l'étape en cours
+- Descriptions au survol/clic, apparition par brouillage, ordre = ordre du fichier, même principe sur mobile
+- Correction : en ouvrant une description, la liste remontait par-dessus la barre → itinéraire coupé en haut avec un fondu (`overflow: hidden` + `mask-image`)
+
+## 2026-11-30 — Correctif : sphère transparente après un aller-retour au scroll
+
+- **Bug** : après avoir fait disparaître la sphère (scroll jusqu'aux Projets) puis être remonté en haut, on voyait l'anneau jaune du bouclier *à travers* la sphère.
+- **Cause** : le ressort qui lisse `dissolve` s'approche de 0 sans jamais l'atteindre exactement (ex. 0,0000008). Le shader testait `dissolve == 0` pour peindre les carrés vides de la sphère avec la couleur du fond ; avec une valeur « presque 0 », ces carrés restaient transparents.
+- **Correctif** :
+  - `js/hero/scene.js` : `springTowards` « colle » la valeur sur sa cible quand elle en est très proche et presque immobile.
+  - `js/hero/dither-pass.js` : le shader tolère une petite marge (`dissolve < 0.001` = pas de dissolution), par sécurité.

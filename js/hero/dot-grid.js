@@ -7,10 +7,15 @@
    shield when its home is inside the shield. A spring moves the dot
    towards its target, with a little bounce (elastic effect).
 
+   Dots near the shield's edge light up in the accent color (yellow),
+   like a ring of light around the cursor. Each dot keeps its glow for a
+   moment after the cursor has passed, which leaves a fading light trail.
+
    Drawn with the plain Canvas 2D API (no Three.js needed here).
    Desktop only: on touch screens there is no cursor, so the dots
    simply stay still.
    ============================================================ */
+import { pointer } from './pointer.js';
 
 /* ------------------------------------------------------------
    SETTINGS — tweak the grid from here
@@ -20,7 +25,9 @@ const CONFIG = {
     dotSize: 4,           // size of one dot (px), same as the sphere's squares
     dotColor: '#3a3a3a',  // discreet gray
 
-    shieldRadius: 120,    // radius of the invisible shield around the cursor (px)
+    shieldRadius: 70,    // radius of the invisible shield around the cursor (px)
+    glowWidth: 70,        // width of the yellow ring outside the shield's edge (px)
+    trailFade: 0.93,      // glow kept per frame after the cursor has passed (0.85 = short trail, 0.97 = long)
 
     // Spring that moves each dot towards its target (home, or the shield's edge).
     // stiffness: higher = moves faster.
@@ -40,10 +47,18 @@ export function initDotGrid(canvas) {
     let homeX, homeY;   // resting position (on the grid)
     let x, y;           // current position
     let vx, vy;         // current speed
+    let glow;           // yellow glow, 0 (gray) → 1 (full accent color)
     let count = 0;      // number of dots
 
-    // Last known mouse position on screen (far away = no effect)
-    const mouse = { clientX: -9999, clientY: -9999 };
+    // Mouse position relative to the canvas, updated every frame in update()
+    // (far away = no effect)
+    let mouseX = -9999;
+    let mouseY = -9999;
+
+    // Colors as [red, green, blue] numbers, to blend between them while drawing.
+    // The accent color is read from the --accent CSS variable (base.css).
+    const restColor = hexToRgb(CONFIG.dotColor);
+    const glowColor = hexToRgb(getComputedStyle(document.documentElement).getPropertyValue('--accent'));
 
     let isVisible = true;   // false when the hero is scrolled out of view
     let lastTime = performance.now();
@@ -69,6 +84,7 @@ export function initDotGrid(canvas) {
         homeY = new Float32Array(count);
         vx = new Float32Array(count); // starts at 0 = not moving
         vy = new Float32Array(count);
+        glow = new Float32Array(count);
 
         for (let row = 0; row < rows; row++) {
             for (let col = 0; col < columns; col++) {
@@ -86,12 +102,18 @@ export function initDotGrid(canvas) {
     // step = duration of this frame, counted in 60fps frames (see animate())
     function update(step) {
         // Mouse position relative to the canvas (it moves when the page scrolls)
-        const rect = canvas.getBoundingClientRect();
-        const mouseX = mouse.clientX - rect.left;
-        const mouseY = mouse.clientY - rect.top;
+        if (pointer.isActive) {
+            const rect = canvas.getBoundingClientRect();
+            mouseX = pointer.clientX - rect.left;
+            mouseY = pointer.clientY - rect.top;
+        } else {
+            mouseX = -9999;
+            mouseY = -9999;
+        }
 
-        // Damping adjusted to the frame duration (see the tip in animate())
+        // Damping and trail fading adjusted to the frame duration (see the tip in animate())
         const damping = Math.pow(CONFIG.springDamping, step);
+        const trailFade = Math.pow(CONFIG.trailFade, step);
 
         for (let i = 0; i < count; i++) {
             // 1. Target: where does this dot want to be?
@@ -122,19 +144,27 @@ export function initDotGrid(canvas) {
             // 4. Move
             x[i] += vx[i] * step;
             y[i] += vy[i] * step;
+
+            // 5. Glow: 1 on the shield's edge, fading to 0 at glowWidth further out...
+            const distanceNow = Math.hypot(x[i] - mouseX, y[i] - mouseY);
+            const ringGlow = 1 - Math.min(1, Math.max(0, (distanceNow - CONFIG.shieldRadius) / CONFIG.glowWidth));
+            // ...and the previous glow fades slowly instead of vanishing → trail
+            glow[i] = Math.max(ringGlow, glow[i] * trailFade);
         }
     }
 
     /* ---------- Drawing ---------- */
     function draw() {
         ctx.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
-        ctx.fillStyle = CONFIG.dotColor;
 
         // Snap each dot to a physical pixel: avoids blurry half-pixel edges
         const pixelRatio = window.devicePixelRatio;
         const half = CONFIG.dotSize / 2;
 
         for (let i = 0; i < count; i++) {
+            // Gray, or blended towards yellow by its glow (computed in update())
+            ctx.fillStyle = glow[i] > 0.01 ? mixColor(restColor, glowColor, glow[i]) : CONFIG.dotColor;
+
             const px = Math.round((x[i] - half) * pixelRatio) / pixelRatio;
             const py = Math.round((y[i] - half) * pixelRatio) / pixelRatio;
             ctx.fillRect(px, py, CONFIG.dotSize, CONFIG.dotSize);
@@ -157,18 +187,7 @@ export function initDotGrid(canvas) {
     }
 
     /* ---------- Events ---------- */
-    // pointermove + pointerType 'mouse': ignores fingers on touch screens
-    window.addEventListener('pointermove', (event) => {
-        if (event.pointerType !== 'mouse') return;
-        mouse.clientX = event.clientX;
-        mouse.clientY = event.clientY;
-    });
-
-    // Mouse leaves the window → shield goes away, dots return home
-    document.documentElement.addEventListener('mouseleave', () => {
-        mouse.clientX = -9999;
-        mouse.clientY = -9999;
-    });
+    // (the mouse itself is tracked in pointer.js)
 
     // Recreate the grid when the canvas size changes
     new ResizeObserver(resize).observe(canvas);
@@ -180,4 +199,32 @@ export function initDotGrid(canvas) {
 
     resize();
     requestAnimationFrame(animate);
+}
+
+/* ------------------------------------------------------------
+   COLOR HELPERS
+   ------------------------------------------------------------ */
+
+/**
+ * Converts a CSS hex color to numbers. "#ffd700" → [255, 215, 0]
+ * @param {string} hex
+ * @returns {number[]} [red, green, blue], each 0 → 255
+ */
+function hexToRgb(hex) {
+    const value = parseInt(hex.trim().replace('#', ''), 16);
+    return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
+}
+
+/**
+ * Blends two colors. amount 0 → colorA, 1 → colorB, 0.5 → halfway.
+ * @param {number[]} colorA - [r, g, b]
+ * @param {number[]} colorB - [r, g, b]
+ * @param {number} amount - 0 → 1
+ * @returns {string} CSS color, e.g. "rgb(120, 110, 40)"
+ */
+function mixColor(colorA, colorB, amount) {
+    const r = Math.round(colorA[0] + (colorB[0] - colorA[0]) * amount);
+    const g = Math.round(colorA[1] + (colorB[1] - colorA[1]) * amount);
+    const b = Math.round(colorA[2] + (colorB[2] - colorA[2]) * amount);
+    return `rgb(${r}, ${g}, ${b})`;
 }

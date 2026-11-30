@@ -44,6 +44,7 @@ const fragmentShader = /* glsl */ `
     uniform float uMinDensity;     // share of lit squares in dark areas (0.5 = checkerboard)
     uniform float uMaxDensity;     // share of lit squares in the brightest areas
     uniform float uShadowFade;     // below this brightness, squares fade out to nothing
+    uniform float uDissolve;       // 0 = normal, 1 = fully dissolved (nothing left)
 
     // 4×4 Bayer matrix: thresholds 0 → 15, arranged so that successive
     // values are as far apart as possible (= evenly spread holes).
@@ -70,6 +71,9 @@ const fragmentShader = /* glsl */ `
         float density = mix(uMinDensity, uMaxDensity, brightness);
         // ...except in deep shadows, where it fades to 0 (smoothstep = smooth 0 → 1 ramp)
         density *= smoothstep(0.0, uShadowFade, brightness);
+        // Dissolve (on scroll): lowering the density removes squares one by one,
+        // in the Bayer order, so the object melts into the grain
+        density *= 1.0 - uDissolve;
 
         // Threshold for this square, from its position in the repeating 4×4 tile
         ivec2 tile = cell % 4;
@@ -80,7 +84,10 @@ const fragmentShader = /* glsl */ `
 
         // Is there an object (the sphere) in this square? The hidden image's
         // alpha is 1 where something was drawn, 0 where it's empty.
-        float onObject = step(0.5, scenePixel.a);
+        // While dissolving, empty squares become transparent too.
+        // (Dissolve below 0.001 counts as "not dissolving": a value that is
+        // almost 0 must not make the sphere see-through.)
+        float onObject = step(0.5, scenePixel.a) * step(uDissolve, 0.001);
 
         if (lit > 0.5) {
             // Lit square: the scene's shade of gray
@@ -103,7 +110,7 @@ const fragmentShader = /* glsl */ `
  * @param {number} options.minDensity - share of lit squares in dark areas (0 → 1)
  * @param {number} options.maxDensity - share of lit squares in bright areas (0 → 1)
  * @param {number} options.shadowFade - brightness below which squares fade out (0 → 1)
- * @returns {{ resize: Function, render: Function }}
+ * @returns {{ resize: Function, render: Function, setDissolve: Function }}
  */
 export function createDitherPass(renderer, { cellSize, color, background, minDensity, maxDensity, shadowFade }) {
     // Hidden image the 3D scene is rendered into. Its size = number of squares.
@@ -125,6 +132,7 @@ export function createDitherPass(renderer, { cellSize, color, background, minDen
             uMinDensity: { value: minDensity },
             uMaxDensity: { value: maxDensity },
             uShadowFade: { value: shadowFade },
+            uDissolve: { value: 0 },
         },
     });
 
@@ -168,5 +176,13 @@ export function createDitherPass(renderer, { cellSize, color, background, minDen
         renderer.render(screenScene, screenCamera);
     }
 
-    return { resize, render };
+    /**
+     * Sets how dissolved the object is.
+     * @param {number} amount - 0 = normal, 1 = fully gone
+     */
+    function setDissolve(amount) {
+        material.uniforms.uDissolve.value = amount;
+    }
+
+    return { resize, render, setDissolve };
 }

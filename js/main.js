@@ -5,7 +5,7 @@
    - it runs automatically once the HTML is parsed (no DOMContentLoaded needed)
    ============================================================ */
 import { loadData } from './data.js';
-import { renderCareer } from './sections/career.js';
+import { initCareer } from './sections/career.js';
 import { renderProjects } from './sections/projects.js';
 import { initScene } from './hero/scene.js';
 import { initDotGrid } from './hero/dot-grid.js';
@@ -39,7 +39,7 @@ async function init() {
         loadData('projects.json'),
     ]);
 
-    renderCareer(career);
+    initCareer(career);
     renderProjects(projects);
 }
 
