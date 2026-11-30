@@ -1,0 +1,25 @@
+# robots.txt — instructions for crawlers (bots that read websites).
+# It is a polite REQUEST: reputable bots follow it, spam / data-broker scrapers ignore it.
+# Note: crawlers only read the robots.txt at the root of a domain
+# (https://minepopthereal.github.io/robots.txt). On a GitHub Pages project site
+# (.../Portefolio/) this file is only used once the site has its own domain
+# or lives in a "<user>.github.io" repository.
+
+# Search engines (Google, Bing, DuckDuckGo...): everything may be indexed
+User-agent: *
+Allow: /
+
+# AI training / dataset crawlers: not allowed. Blocking them has no effect on
+# search results (e.g. Google-Extended is separate from Googlebot).
+User-agent: GPTBot
+User-agent: ClaudeBot
+User-agent: anthropic-ai
+User-agent: CCBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+User-agent: Bytespider
+User-agent: meta-externalagent
+User-agent: PerplexityBot
+Disallow: /
+
+Sitemap: https://minepopthereal.github.io/Portefolio/sitemap.xml

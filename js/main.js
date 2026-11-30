@@ -48,8 +48,8 @@ async function init() {
     if (backToTop) initBackToTop(backToTop);
     const cursorCoords = document.getElementById('cursor-coords');
     if (cursorCoords) initCursorCoords(cursorCoords);
-    const copyButton = document.getElementById('contact-copy');
-    if (copyButton) initContact(copyButton);
+    const contactEmail = document.getElementById('contact-email');
+    if (contactEmail) initContact(contactEmail);
     const langSwitch = document.querySelector('.lang-switch');
     if (langSwitch) initLangSwitch(langSwitch);
 

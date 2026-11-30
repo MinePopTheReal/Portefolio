@@ -1,7 +1,7 @@
 {
     "meta": {
-        "title": "My Portfolio",
-        "description": "Personal portfolio — career and projects"
+        "title": "Thibault Malpertu — Portfolio",
+        "description": "Portfolio of Thibault Malpertu, developer: career, projects and contact."
     },
     "header": {
         "logo": "Back to the top of the page",
@@ -37,7 +37,6 @@
         "copied": "Copied!"
     },
     "footer": {
-        "handmade": "Handmade",
         "scale": "Scale 1:1",
         "credits": "Fonts: JetBrains Mono, Epilogue (OFL) · 3D: Three.js (MIT) · Icons: Radix Icons (MIT)"
     }

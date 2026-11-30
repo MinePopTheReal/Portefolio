@@ -14,8 +14,13 @@
      scramble effect), then sends a "languagechange" event so the sections
      built by JS (Career, Projects...) can update their own texts.
 
+   - Each language also has its own address (?lang=fr / ?lang=en), so search
+     engines can index both versions and a shared link keeps its language.
+     The page's official address (<link rel="canonical">) follows it.
+
    Add a language: add its code to LANGUAGES, create data/i18n/<code>.json,
-   and add a button in the language switcher (index.html).
+   add a button in the language switcher and a <link rel="alternate"
+   hreflang> line (index.html), and its address in sitemap.xml.
    ============================================================ */
 import { loadData } from './data.js';
 import { scrambleText, setText } from './effects/scramble.js';
@@ -24,6 +29,7 @@ const LANGUAGES = ['fr', 'en'];
 const FALLBACK = 'fr';             // used when a translation is missing
 const STORAGE_KEY = 'language';    // remembers the visitor's choice
 const SCRAMBLE_MAX_LENGTH = 40;    // longer texts change directly (scrambled paragraphs are unreadable)
+const URL_PARAM = 'lang';          // ?lang=en in the address
 
 let current = FALLBACK;
 const dictionaries = {};           // { fr: {...}, en: {...} }, filled on demand
@@ -32,12 +38,21 @@ const listeners = [];
 /* ------------------------------------------------------------
    HELPERS
    ------------------------------------------------------------ */
+/** Language written in the address (?lang=en), or null if there is none / it's unknown. */
+function languageFromUrl() {
+    const language = new URLSearchParams(window.location.search).get(URL_PARAM);
+    return LANGUAGES.includes(language) ? language : null;
+}
+
 /**
- * Language at the first visit: the one saved earlier, otherwise the
- * browser's language (French browser → fr, anything else → en).
+ * Starting language, in this order: the address (?lang=en), the one saved
+ * at an earlier visit, otherwise the browser's language (French browser → fr,
+ * anything else → en).
  * @returns {string}
  */
 function initialLanguage() {
+    const fromUrl = languageFromUrl();
+    if (fromUrl) return fromUrl;
     try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (LANGUAGES.includes(saved)) return saved;
@@ -121,12 +136,42 @@ function applyTranslations(animate) {
 }
 
 /**
+ * Keeps the address and the official address (canonical) in sync with the language.
+ * - updateAddress: writes ?lang=xx in the address bar (after a click on FR / EN),
+ *   without reloading and without adding a "Back" step.
+ * - canonical: the site's base address (taken from the og:url tag in index.html)
+ *   + ?lang=xx when the address has one. A plain visit of the base address keeps
+ *   the base address, so search engines see 3 distinct pages: /, ?lang=fr, ?lang=en.
+ * @param {string} language
+ * @param {boolean} updateAddress
+ */
+function syncAddress(language, updateAddress) {
+    const url = new URL(window.location.href);
+    if (updateAddress) {
+        url.searchParams.set(URL_PARAM, language);
+        history.replaceState(null, '', url);
+    }
+
+    const base = document.querySelector('meta[property="og:url"]')?.content;
+    if (!base) return;
+    let canonical = document.querySelector('link[rel="canonical"]');
+    if (!canonical) {
+        canonical = document.createElement('link');
+        canonical.rel = 'canonical';
+        document.head.append(canonical);
+    }
+    const urlLanguage = languageFromUrl();
+    canonical.href = urlLanguage ? `${base}?${URL_PARAM}=${urlLanguage}` : base;
+}
+
+/**
  * Switches the whole site to a language.
  * @param {string} language - "fr" or "en"
  * @param {Object} [options]
  * @param {boolean} [options.animate=true]
+ * @param {boolean} [options.updateAddress=true] - write ?lang=xx in the address bar
  */
-export async function setLanguage(language, { animate = true } = {}) {
+export async function setLanguage(language, { animate = true, updateAddress = true } = {}) {
     if (!LANGUAGES.includes(language)) return;
     await Promise.all([loadDictionary(language), loadDictionary(FALLBACK)]);
     current = language;
@@ -136,14 +181,16 @@ export async function setLanguage(language, { animate = true } = {}) {
         // Storage blocked: the choice simply won't be remembered
     }
     applyTranslations(animate);
+    syncAddress(language, updateAddress);
     listeners.forEach((callback) => callback(language));
 }
 
 /**
  * First load: picks the starting language and translates the page
  * (without animation). To call (and await) before building the sections.
+ * The address is left as typed (no ?lang=xx added to a plain visit).
  */
 export async function initI18n() {
     current = initialLanguage();
-    await setLanguage(current, { animate: false });
+    await setLanguage(current, { animate: false, updateAddress: false });
 }

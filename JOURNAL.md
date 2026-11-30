@@ -500,3 +500,78 @@
 - Inventaire des éléments tiers du dépôt : polices JetBrains Mono et Epilogue (OFL 1.1), Three.js (MIT, `vendor/three/LICENSE` + en-tête dans le code), Radix Icons (MIT, `assets/icons/RADIX-ICONS-LICENSE.txt`). Tout le reste (logo, planète, cartes générées, code) est fait maison. Crédits également affichés dans le pied de page.
 - Corrigé : les `OFL.txt` fournis par Fontshare étaient abîmés (mots collés, mention de copyright déformée « Tyler FinckEtcetera Type Co », année 2026). Remplacés par les fichiers officiels des dépôts d'origine (« Copyright 2020 The … Project Authors »).
 - Le dépôt n'a pas de licence propre : par défaut, le code reste « tous droits réservés ». Choix laissé à l'auteur.
+
+## 2026-11-30 — README
+
+- `README.md` (en anglais, page d'accueil du dépôt GitHub) : présentation, captures, technos et pourquoi, lancement en local, structure, **4 schémas Mermaid** (démarrage de la page, chaîne de rendu de la planète, chorégraphie du scroll, changement de langue), ajout d'un projet, section **« Built with an AI agent »** (aucune ligne écrite à la main, première utilisation de Claude Code CLI, objectifs et règles de travail), crédits et licences.
+- Captures dans `docs/` (`screenshot-hero.png`, `screenshot-sections.png`), prises avec le nom provisoire : à refaire avec le vrai nom.
+- Fichiers : `README.md`, `docs/` (nouveaux), `CLAUDE.md`.
+
+## 2026-11-30 — Référencement (SEO)
+
+- `index.html` (`<head>`) : vrai titre « Nom — Portfolio », description, adresse officielle (`canonical`), couleur de la barre mobile, favicon, balises **Open Graph / Twitter** (aperçu quand le lien est partagé) et petite fiche **JSON-LD « Person »** pour Google.
+- Titre et description aussi dans `data/i18n/fr.json` / `en.json` (traduits au changement de langue).
+- Nouveaux fichiers : `assets/icons/favicon.svg` (logo sur fond sombre, visible sur les onglets clairs), `assets/icons/apple-touch-icon.png` (180×180, écran d'accueil iPhone), `assets/images/og-image.png` (1200×630, capture du hero en français), `robots.txt`, `sitemap.xml`.
+- Adresse du site retenue : `https://minepopthereal.github.io/Portefolio/` (GitHub Pages du dépôt « Portefolio »), écrite dans `index.html`, `robots.txt` et `sitemap.xml`.
+- **Vie privée** (demande explicite) : aucun e-mail ni lien vers d'autres comptes (`sameAs`) dans les données pour les moteurs ; `robots.txt` interdit les robots d'entraînement d'IA (GPTBot, ClaudeBot, CCBot, Google-Extended…) sans effet sur Google/Bing. Limite : `robots.txt` n'est lu qu'à la racine d'un domaine, donc inactif tant que le site est sous `/Portefolio/`.
+- Restent provisoires : le nom (chercher « Victoire Delacour » dans tout le projet : `index.html` et `data/i18n/`) et l'image d'aperçu (à refaire avec le vrai nom).
+
+## 2026-11-30 — Vrai nom et e-mail protégé contre les robots
+
+- Nom « Thibault Malpertu » mis partout (titre `<h1>`, balises SEO, `data/i18n/*.json`) ; commentaires « PLACEHOLDER » du nom retirés.
+- E-mail de contact (alias « + » de Gmail) **jamais écrit en entier dans le HTML** : `index.html` ne contient que `data-user` et `data-domain` sur `.contact-email` ; `js/sections/contact.js` recolle l'adresse avec « @ » pour remplir le lien et le bouton Copier. Les robots qui lisent le HTML brut à la recherche de « quelque-chose@quelque-chose » ne la trouvent pas ; les visiteurs la voient normalement. Limite assumée : sans JavaScript, l'adresse n'apparaît pas (le site en dépend déjà pour tout le reste).
+- `main.js` passe maintenant le bloc `#contact-email` (et non plus le bouton) à `initContact`.
+- Captures refaites avec le vrai nom : `assets/images/og-image.png`, `docs/screenshot-hero.png`, `docs/screenshot-sections.png`. Note du README mise à jour (parcours et projets = contenu d'exemple).
+
+## 2026-11-30 — Prénom seul, coordonnées de la France, lien GitHub
+
+- Nom affiché réduit au **prénom « Thibault »** (titre `<h1>`, balises SEO et JSON-LD, `data/i18n/*.json`) : le nom de famille n'apparaît plus sur le site.
+- Coordonnées du sous-titre du hero et de la barre Contact : `N 46°00′ E 2°00′` (point de référence habituel de la France). Les coordonnées des étapes du parcours (`data/career.json`) ne sont pas touchées : l'auteur remplira lui-même parcours et projets.
+- Lien GitHub du Contact : `https://github.com/MinePopTheReal`.
+- Captures refaites (`assets/images/og-image.png`, `docs/screenshot-hero.png`, `docs/screenshot-sections.png`).
+
+## 2026-11-30 — Vrais projets
+
+- `data/projects.json` remplacé par les vrais projets (descriptions FR/EN tirées des README des dépôts publics) : **Pac-Man** (Python/Pyglet, en binôme), **RAG Against the Machine** (BM25 + FAISS, reranking, LLM local via Ollama), **Call Me Maybe** (appel de fonctions avec Qwen3-0.6B, décodage contraint), **Codexion** (C, threads), **Inception** (Docker Compose, Bash — en cours) et **Simulation de fourmis** (C++, projet perso — en cours).
+- Les deux projets en cours sont privés : `githubUrl: null`, donc non cliquables ; « En cours » est indiqué en début de description (le champ `year` reste un nombre, pas de changement de format).
+- Ordre : projets terminés du plus récent au plus ancien, puis les projets en cours. Les doublons d'exemple (`mod-bot1`, `mod-bot2`) ont disparu avec les anciens projets.
+- Capture `docs/screenshot-sections.png` refaite ; note du README : seul le parcours reste un exemple.
+
+## 2026-11-30 — Ordre des projets, image Pac-Man, carte « Et bien plus »
+
+- Nouvel ordre dans `data/projects.json` : RAG Against the Machine, Inception, Codexion, Call Me Maybe, Simulation de fourmis, Pac-Man.
+- Ajout d'une 7e carte **« Et bien plus » / « And much more »** (id `more-on-github`) : tous les projets ne sont pas sur le site, lien vers le profil GitHub. C'est un projet comme les autres dans le JSON (pas de code ajouté) ; `year: null` → pas d'année affichée.
+- Image du Pac-Man : `assets/images/pac-man.png`, tirée d'une image du GIF de démo du dépôt (`docs_assets/pacman_preview.gif`, frame 100 = labyrinthe avec les fantômes). Recadrée sur le labyrinthe seul, puis **murs éclaircis et épaissis** (canal le plus lumineux + dilatation, ImageMagick) : les murs bleus d'origine, fins et sombres, disparaissaient au tramage.
+- Capture `docs/screenshot-sections.png` refaite.
+
+## 2026-11-30 — Fly-in, et SEO poussé au maximum
+
+- Projets : ajout de **Fly-in** (2e position ; simulation de drones, Dijkstra, visualisation 3D Ursina ; image `assets/images/fly-in.jpg` recadrée depuis la capture du dépôt, en JPEG : 60 Ko au lieu de 356 Ko). **A-Maze-ing** est cité dans la description du Pac-Man (générateur de labyrinthes) plutôt qu'en carte séparée.
+- **Une adresse par langue** : `?lang=fr` / `?lang=en`. `js/i18n.js` lit la langue dans l'adresse en priorité (puis choix enregistré, puis navigateur), l'écrit dans l'adresse au clic sur FR/EN (`history.replaceState` : pas de rechargement, pas d'étape « Retour » en plus), et règle l'adresse officielle (`<link rel="canonical">`) selon l'adresse ouverte. Une visite simple de l'adresse de base n'est pas modifiée.
+- `index.html` : canonical fixe remplacé par 3 liens `hreflang` (fr, en, x-default) ; JSON-LD enrichi de `knowsAbout` (technos). `sitemap.xml` : les 3 adresses avec leurs versions de langue et `lastmod`.
+- **Vitesse** : Three.js remplacé par sa version minifiée (même version 0.187.0, minifiée par jsDelivr, en-tête de licence MIT conservé) : 195 Ko compressés au lieu de 422 Ko. Import map mise à jour, anciens fichiers supprimés.
+- Vérifié : les 3 adresses, la canonical, le changement de langue, la planète (rendu identique), 8 projets.
+
+## 2026-11-30 — Nom complet partout
+
+- « Thibault Malpertu » dans le `<h1>` (remis par l'auteur), le titre de l'onglet, la description, les balises de partage (Open Graph), la fiche JSON-LD (avec `givenName` / `familyName`) et `data/i18n/*.json`. Décision : être trouvable par son nom complet (principal intérêt du SEO pour un portfolio).
+- Image d'aperçu `assets/images/og-image.png` et captures du README (`docs/`) refaites avec le nom complet.
+
+## 2026-11-30 — Footer sans « Fait main »
+
+- Retiré « Fait main » / « Handmade » du pied de page (`index.html`) et la clé `footer.handmade` des deux dictionnaires : faux, le site a été entièrement codé avec l'IA (cohérence avec le README). Il reste « © 2026 TM » à gauche et l'échelle à droite, puis les crédits.
+- Coordonnées : on garde `N 46°00′ E 2°00′` (centre de la France, rien de personnel).
+- E-mail : options présentées pour une adresse de redirection (nom de domaine + redirection, SimpleLogin, DuckDuckGo, Firefox Relay) ; à créer par l'auteur, puis seuls `data-user` / `data-domain` seront à changer.
+
+## 2026-11-30 — Coordonnées et nouvelle adresse e-mail
+
+- Coordonnées : toutes les étapes du parcours (`data/career.json`) à `N 46°00′ E 2°00′` (centre de la France), comme le hero et la barre Contact : aucune ville réelle affichée.
+- E-mail de contact remplacé par l'adresse « pro » de l'auteur (alias « +pro »), toujours en deux morceaux `data-user` / `data-domain` dans `index.html`.
+- Confidentialité : l'ancienne adresse, écrite en entier dans ce journal (public), en a été retirée. Règle : **ne jamais écrire l'adresse en entier** dans un fichier du dépôt.
+- Affichage : adresse plus longue → taille de texte mobile un peu réduite (`clamp(1rem, 4.6vw, 2.5rem)` dans `css/sections/contact.css`) ; `<wbr>` après le « @ » (ajouté par `contact.js`) pour que, sur un écran très étroit (320 px), la coupure se fasse là et pas au milieu d'un mot ; `overflow-wrap: anywhere` en sécurité. Vérifié à 320, 375, 768 et 1440 px.
+
+## 2026-11-30 — Vérification finale avant mise en ligne
+
+- README : retiré la note « parcours = contenu d'exemple » (le parcours est maintenant réel).
+- Constaté (modifs de l'auteur, conservées) : images des projets retirées (`image: null` partout → cartes générées), `pac-man.png` supprimé, Fly-in déplacé en 7e position, faute du parcours corrigée.
+- Plus aucun texte provisoire dans le site (nom, e-mail, GitHub, coordonnées, projets, parcours).

@@ -1,7 +1,10 @@
 /* ============================================================
-   CONTACT SECTION — "Copy" button next to the e-mail address
-   Copies the address (from data-email) to the clipboard, then shows
-   "Copié !" for a moment with the decoding effect.
+   CONTACT SECTION — e-mail address + "Copy" button
+   - Anti-spam: the address is stored in two pieces in index.html
+     (data-user / data-domain) and only joined here, so robots that
+     read the raw HTML don't find it. Visitors see it normally.
+   - The button copies the address to the clipboard, then shows
+     "Copié !" for a moment with the decoding effect.
    ============================================================ */
 import { scrambleText } from '../effects/scramble.js';
 import { t } from '../i18n.js';
@@ -11,19 +14,29 @@ const CONFIG = {
 };
 
 /**
- * @param {HTMLButtonElement} button - the copy button
+ * @param {HTMLElement} container - .contact-email (holds data-user and data-domain)
  */
-export function initContact(button) {
+export function initContact(container) {
+    const link = container.querySelector('.contact-email__link');
+    const button = container.querySelector('.contact-copy');
     const label = button.querySelector('.contact-copy__label');
+
+    // Rebuild the address and fill the link (text + mail app on click)
+    const email = `${container.dataset.user}@${container.dataset.domain}`;
+    // <wbr> = "may break the line here if needed": on a narrow phone the
+    // address wraps right after the @ instead of in the middle of a word
+    link.append(`${container.dataset.user}@`, document.createElement('wbr'), container.dataset.domain);
+    link.href = `mailto:${email}`;
+
     let resetTimer = null;
 
     button.addEventListener('click', async () => {
         try {
             // Clipboard API: only works on https:// or localhost (security rule of browsers)
-            await navigator.clipboard.writeText(button.dataset.email);
+            await navigator.clipboard.writeText(email);
         } catch {
             // Copy refused (old browser, http://...): fall back to opening the mail app
-            window.location.href = `mailto:${button.dataset.email}`;
+            window.location.href = `mailto:${email}`;
             return;
         }
 

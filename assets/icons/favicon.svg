@@ -1,0 +1,8 @@
+<!-- Browser tab icon: the site logo (assets/icons/logo.svg) on a dark square,
+     so the light "TM" stays visible on light browser tabs too.
+     If you change the logo, copy its two <path> lines here as well. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke-linecap="square">
+    <rect width="32" height="32" rx="6" fill="#0a0a0a"/>
+    <path d="M12 6 L16 2 L20 6 M26 12 L30 16 L26 20 M20 26 L16 30 L12 26 M6 20 L2 16 L6 12" stroke="#ffd700" stroke-width="1.5"/>
+    <path d="M10 11.5 H22 M16 11.5 V20.5 M10 11.5 V20.5 M22 11.5 V20.5 M10 11.5 L16 16.5 L22 11.5" stroke="#f5f5f5" stroke-width="1.75"/>
+</svg>

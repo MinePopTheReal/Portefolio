@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Sitemap: the list of pages search engines should index.
+     One page, 3 addresses: the base one + one per language (?lang=fr / ?lang=en).
+     Each <url> lists all the language versions (xhtml:link), like the hreflang
+     lines of index.html. If the site address changes, replace it everywhere here.
+     <lastmod>: date of the last real content change (update it when you add a project). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+    <url>
+        <loc>https://minepopthereal.github.io/Portefolio/</loc>
+        <lastmod>2026-11-30</lastmod>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://minepopthereal.github.io/Portefolio/?lang=fr"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://minepopthereal.github.io/Portefolio/?lang=en"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://minepopthereal.github.io/Portefolio/"/>
+    </url>
+    <url>
+        <loc>https://minepopthereal.github.io/Portefolio/?lang=fr</loc>
+        <lastmod>2026-11-30</lastmod>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://minepopthereal.github.io/Portefolio/?lang=fr"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://minepopthereal.github.io/Portefolio/?lang=en"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://minepopthereal.github.io/Portefolio/"/>
+    </url>
+    <url>
+        <loc>https://minepopthereal.github.io/Portefolio/?lang=en</loc>
+        <lastmod>2026-11-30</lastmod>
+        <xhtml:link rel="alternate" hreflang="fr" href="https://minepopthereal.github.io/Portefolio/?lang=fr"/>
+        <xhtml:link rel="alternate" hreflang="en" href="https://minepopthereal.github.io/Portefolio/?lang=en"/>
+        <xhtml:link rel="alternate" hreflang="x-default" href="https://minepopthereal.github.io/Portefolio/"/>
+    </url>
+</urlset>

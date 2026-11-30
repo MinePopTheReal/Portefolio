@@ -7,7 +7,10 @@ Libraries are OK when they bring real value (Three.js is approved for the 3D
 scene), but each one must be validated with me first.
 
 ```
-index.html            page structure (French content)
+index.html            page structure (French content) + SEO tags in <head> (title, description,
+                      hreflang fr/en, favicon, Open Graph preview, JSON-LD Person: no e-mail / sameAs on purpose)
+robots.txt, sitemap.xml  for crawlers (AI-training bots disallowed); site address
+                      https://minepopthereal.github.io/Portefolio/ also written in index.html
 css/
   fonts.css           @font-face of the local variable fonts (JetBrains Mono, Epilogue)
   base.css            design tokens (CSS variables in :root), reset, utilities, shared components
@@ -21,10 +24,12 @@ js/
   data.js             loadData(fileName): fetches a JSON file from data/
   i18n.js             FR/EN on one page: [data-i18n="key"] / [data-i18n-aria] texts from data/i18n/*.json,
                       t(key), pick(field) for bilingual data, onLanguageChange(); language = saved choice
-                      or browser language, switch without reload (short texts scramble)
+                      or browser language, switch without reload (short texts scramble);
+                      one address per language (?lang=fr / ?lang=en, written on switch) + canonical set here
   sections/career.js  Career "map itinerary" pinned while scrolling (initCareer, own CONFIG)
   sections/projects.js Projects square carousel pinned while scrolling (initProjects, own CONFIG)
-  sections/contact.js  "Copier" button next to the e-mail (clipboard + scramble "Copié !")
+  sections/contact.js  e-mail rebuilt from data-user + data-domain (anti-spam: never written whole
+                      in the HTML) + "Copier" button (clipboard + scramble "Copié !")
   sections/project-visual.js  dithered picture in each project square: image converted on the fly,
                       or generated topographic map (seeded by the project's id) when image is null
   sections/project-fog.js  projects "crumble" into the background near the screen edges (Canvas 2D, own CONFIG)
@@ -49,9 +54,12 @@ data/
   i18n/fr.json, en.json  dictionaries of the interface texts (same keys in both files)
                       Any text field of career/projects may be a plain string (same in every
                       language) or { "fr": "…", "en": "…" } (French used if a language is missing)
-assets/images, assets/icons (logo.svg = "TM" ligature inside 4 yellow viewfinder chevrons; Radix icons are inline SVG in index.html, MIT license file here)
+assets/images (og-image.png = 1200×630 link-preview screenshot), assets/icons (favicon.svg = logo on a dark square, apple-touch-icon.png 180×180; logo.svg = "TM" ligature inside 4 yellow viewfinder chevrons; Radix icons are inline SVG in index.html, MIT license file here)
 assets/fonts/        local font files (woff2) + their licenses (all OFL)
-vendor/three/         local copy of Three.js 0.187.0 (loaded via the import map in index.html)
+vendor/three/         local copy of Three.js 0.187.0, minified (three.module.min.js + three.core.min.js,
+                      loaded via the import map in index.html)
+README.md             public presentation (English): tech stack, Mermaid diagrams, AI-agent note, credits
+docs/                 README screenshots
 JOURNAL.md            development log (see workflow below)
 ```
 
@@ -131,7 +139,7 @@ without me asking; each one must go through the clarification step first.
    both variable and OFL-licensed (the repo will be public: only fonts/assets
    whose license allows redistribution may be committed), self-hosted in assets/fonts; "weight wave" on the name
    (thin by default, bolder near the mouse; fixed weight on touch screens).
-   The name in index.html is a PLACEHOLDER (8 + 8 letters, like mine).
+   Name: full name "Thibault Malpertu" (h1, SEO tags in <head>, data/i18n/*.json).
    Hero text readability: a "clearing" in the sphere's dither behind the
    text (squares removed on desktop, only darkened on mobile).
    Icons: started (Radix menu / close / arrow-up for the header and the

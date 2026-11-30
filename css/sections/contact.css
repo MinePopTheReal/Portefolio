@@ -31,8 +31,12 @@
 }
 .contact-email__link {
     font-family: var(--font-display);
-    font-size: clamp(1.25rem, 3.5vw, 2.5rem);
+    /* Middle value sized so the whole address fits on one line on a phone */
+    font-size: clamp(1rem, 4.6vw, 2.5rem);
     font-weight: 500;
+    /* Safety: on a very narrow screen, the address may break anywhere
+       rather than overflow the page */
+    overflow-wrap: anywhere;
     /* Underline that fills in yellow from the left on hover */
     background: linear-gradient(var(--accent), var(--accent)) left bottom / 0% 1px no-repeat;
     padding-bottom: 4px;
