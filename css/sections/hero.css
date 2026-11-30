@@ -1,6 +1,6 @@
 /* ============================================================
    HERO — full-screen intro (title + subtitle)
-   The 3D ASCII scene will be added here in a later step.
+   The name gets a "weight wave" following the mouse (js/hero/name-weight.js).
    ============================================================ */
 .hero {
     position: relative;
@@ -31,16 +31,22 @@
 .hero-content {
     position: relative;
     z-index: var(--z-base);
-    max-width: 800px;
+    max-width: 1100px;
 }
 
 .hero-title {
+    font-family: var(--font-display);
     font-size: var(--fs-4xl);
-    font-weight: 700;
+    font-weight: 600;
     line-height: var(--leading-tight);
-    letter-spacing: -0.03em;
+    letter-spacing: -0.02em; /* slightly tighter letters: more compact, poster-like name */
     margin-bottom: var(--space-3);
 }
+
+/* Created by name-weight.js: one span per word (a line break can only happen
+   between words) and one span per letter (each gets its own font-weight). */
+.hero-title__word { display: inline-block; white-space: nowrap; }
+.hero-title__letter { display: inline-block; }
 
 .hero-subtitle {
     font-size: var(--fs-xl);

@@ -15,30 +15,176 @@
 }
 
 /* ------------------------------------------------------------
-   NAVIGATION — fixed top-right (bottom-right on mobile)
+   SITE HEADER — logo top-left, numbered navigation top-right
+   (behavior in js/ui/nav.js)
    ------------------------------------------------------------ */
-.nav {
+.site-header {
     position: fixed;
-    top: var(--space-3);
-    right: var(--space-4);
+    top: 0;
+    left: 0;
+    right: 0;
     z-index: var(--z-nav);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+    pointer-events: none;        /* the empty middle of the bar lets clicks through... */
 }
-.nav-list { display: flex; gap: var(--space-3); }
+.site-header > * { pointer-events: auto; } /* ...but the logo and nav are clickable */
+
+.site-logo {
+    display: block;
+    position: relative;
+    z-index: 1;                  /* stays visible above the open mobile menu */
+}
+.site-logo img {
+    width: 32px;
+    height: 32px;
+    transition: transform var(--transition-base);
+}
+.site-logo:hover img { transform: rotate(90deg); } /* the diamond turns a quarter */
+
+/* Desktop: links in a row, "01 ACCUEIL  02 PARCOURS ..." */
+.nav-list {
+    display: flex;
+    gap: var(--space-4);
+}
 .nav-link {
-    padding: var(--space-1) var(--space-3);
-    font-size: var(--fs-sm);
-    border: 1px solid transparent;
-    border-radius: var(--radius-sm);
-    transition: border-color var(--transition-fast), color var(--transition-fast), background var(--transition-fast);
+    display: flex;
+    align-items: baseline;       /* number and label sit on the same text line */
+    gap: var(--space-1);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
 }
-.nav-link:hover, .nav-link:focus {
-    border-color: var(--accent);
-    color: var(--accent);
-    background: rgba(255, 215, 0, 0.08);
+.nav-link:hover,
+.nav-link:focus-visible { color: var(--fg); }
+.nav-link__number {
+    font-size: 0.55rem;         /* smaller than the label (≈9px) */
+    font-variant-numeric: tabular-nums;
 }
 
+/* Desktop: each label has a fixed width = its number of characters (--chars,
+   set by nav.js). 1ch = width of one character of the monospace font,
+   + the letter-spacing. While the label scrambles on hover, the symbols can't
+   change its width, so the links never shift. */
+@media (min-width: 769px) {
+    .nav-link__label {
+        display: inline-block;
+        width: calc(var(--chars) * (1ch + 0.1em));
+        white-space: nowrap;
+        overflow: hidden;
+    }
+}
+
+/* Small diamond, only shown on the current section's link */
+.nav-link::before {
+    content: "";
+    width: 5px;
+    height: 5px;
+    background: var(--accent);
+    align-self: center;          /* the diamond stays vertically centered */
+    transform: rotate(45deg) scale(0);
+    transition: transform var(--transition-base);
+}
+.nav-link.is-active { color: var(--fg); }
+.nav-link.is-active .nav-link__number { color: var(--accent); }
+.nav-link.is-active::before { transform: rotate(45deg) scale(1); }
+
+/* "Menu" button: only on mobile */
+.nav-toggle {
+    display: none;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-1) 0;
+    border: 0;
+    background: none;
+    color: var(--fg);
+    font: inherit;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    z-index: 1;                  /* stays above the open menu, to close it */
+}
+.nav-toggle svg { width: 15px; height: 15px; }
+.nav-toggle__close { display: none; }
+.nav.is-open .nav-toggle__open { display: none; }
+.nav.is-open .nav-toggle__close { display: block; }
+
+/* Mobile: the list becomes a full-screen menu, opened by the button */
 @media (max-width: 768px) {
-    .nav { top: auto; bottom: var(--space-3); right: var(--space-3); }
+    .nav-toggle { display: flex; }
+
+    .nav-list {
+        position: fixed;
+        inset: 0;
+        flex-direction: column;
+        justify-content: center;
+        gap: var(--space-5);
+        padding: 0 var(--space-5);
+        background: var(--bg);
+        /* hidden by default: invisible AND not clickable */
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity var(--transition-base), visibility var(--transition-base);
+    }
+    .nav.is-open .nav-list {
+        opacity: 1;
+        visibility: visible;
+    }
+    .nav-link {
+        gap: var(--space-3);
+        font-family: var(--font-display);
+        font-size: var(--fs-2xl);
+        letter-spacing: 0;
+    }
+    .nav-link__number {
+        font-family: var(--font-mono);
+        font-size: var(--fs-xs);
+    }
+}
+
+/* ------------------------------------------------------------
+   BACK TO TOP — discreet arrow bottom-right, appears once the hero
+   is scrolled past (js/ui/back-to-top.js)
+   ------------------------------------------------------------ */
+.back-to-top {
+    position: fixed;
+    right: var(--space-4);
+    bottom: var(--space-4);
+    z-index: var(--z-nav);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg-muted);
+    /* hidden until .is-visible (set by the JS) */
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(8px);
+    transition: opacity var(--transition-base), visibility var(--transition-base),
+                transform var(--transition-base), color var(--transition-fast), border-color var(--transition-fast);
+}
+.back-to-top.is-visible {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+}
+.back-to-top:hover,
+.back-to-top:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+}
+.back-to-top svg { width: 15px; height: 15px; }
+
+@media (max-width: 768px) {
+    .site-header { padding: var(--space-3); }
+    .back-to-top { right: var(--space-3); bottom: var(--space-3); }
 }
 
 /* ------------------------------------------------------------

@@ -22,8 +22,11 @@ const runningAnimations = new WeakMap();
  * @param {string} finalText
  * @param {Object} [options]
  * @param {number} [options.duration=600] - total duration in milliseconds
+ * @param {number} [options.window=Infinity] - how many characters are scrambled at once,
+ *   just after the settled part. Infinity = the whole rest of the text (strong effect);
+ *   a small number (e.g. 2) = a small "cursor" sweeping over readable text (subtle effect).
  */
-export function scrambleText(element, finalText, { duration = 600 } = {}) {
+export function scrambleText(element, finalText, { duration = 600, window = Infinity } = {}) {
     cancelAnimationFrame(runningAnimations.get(element));
 
     if (prefersReducedMotion.matches) {
@@ -39,8 +42,11 @@ export function scrambleText(element, finalText, { duration = 600 } = {}) {
         const settledCount = Math.floor(progress * finalText.length);
 
         // Real text on the left, random glyphs on the right
-        // (spaces kept, so words keep their shape while decoding)
-        element.textContent = randomGlyphs(finalText, settledCount);
+        // (spaces kept, so words keep their shape while decoding)...
+        const scrambledEnd = Math.min(finalText.length, settledCount + window);
+        element.textContent = randomGlyphs(finalText.slice(0, scrambledEnd), settledCount)
+            // ...and, with a small window, the real text again after the scrambled part
+            + finalText.slice(scrambledEnd);
 
         if (progress < 1) {
             runningAnimations.set(element, requestAnimationFrame(frame));

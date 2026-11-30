@@ -45,6 +45,11 @@ const fragmentShader = /* glsl */ `
     uniform float uMaxDensity;     // share of lit squares in the brightest areas
     uniform float uShadowFade;     // below this brightness, squares fade out to nothing
     uniform float uDissolve;       // 0 = normal, 1 = fully dissolved (nothing left)
+    uniform vec4 uClearRect;       // "clearing" zone (behind the hero text): left, bottom, right, top in physical px
+    uniform float uClearFeather;   // width of the clearing's soft edge, in physical px
+    uniform float uClearRadius;    // rounded corners of the clearing, in physical px
+    uniform float uClearHide;      // in the clearing: share of squares removed (1 = all)
+    uniform float uClearDim;       // in the clearing: how much the remaining squares darken (1 = black)
 
     // 4×4 Bayer matrix: thresholds 0 → 15, arranged so that successive
     // values are as far apart as possible (= evenly spread holes).
@@ -54,6 +59,11 @@ const fragmentShader = /* glsl */ `
          3.0, 11.0,  1.0,  9.0,
         15.0,  7.0, 13.0,  5.0
     );
+
+    // Pseudo-random value (0 → 1) for a square: always the same for the same square
+    float randomAt(vec2 cell) {
+        return fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453);
+    }
 
     void main() {
         // gl_FragCoord = position of this pixel on screen, in physical pixels
@@ -74,6 +84,21 @@ const fragmentShader = /* glsl */ `
         // Dissolve (on scroll): lowering the density removes squares one by one,
         // in the Bayer order, so the object melts into the grain
         density *= 1.0 - uDissolve;
+
+        // Clearing behind the hero text: squares disappear (and the rest gets
+        // darker) inside a rounded rectangle around the text, with a soft,
+        // grainy edge, so the text stays readable over the sphere.
+        // "outside" = distance from this square to the rectangle (negative inside).
+        vec2 point = (vec2(cell) + 0.5) * uCellPx;
+        vec2 center = (uClearRect.xy + uClearRect.zw) * 0.5;
+        vec2 halfSize = (uClearRect.zw - uClearRect.xy) * 0.5 - uClearRadius;
+        vec2 gap = abs(point - center) - halfSize;
+        float outside = length(max(gap, 0.0)) + min(max(gap.x, gap.y), 0.0) - uClearRadius;
+        // A little randomness per square makes the edge irregular
+        outside += (randomAt(vec2(cell)) - 0.5) * uClearFeather * 0.6;
+        float clearing = 1.0 - smoothstep(0.0, uClearFeather, outside); // 1 inside → 0 outside
+        density *= 1.0 - clearing * uClearHide;
+        brightness *= 1.0 - clearing * uClearDim;
 
         // Threshold for this square, from its position in the repeating 4×4 tile
         ivec2 tile = cell % 4;
@@ -110,7 +135,7 @@ const fragmentShader = /* glsl */ `
  * @param {number} options.minDensity - share of lit squares in dark areas (0 → 1)
  * @param {number} options.maxDensity - share of lit squares in bright areas (0 → 1)
  * @param {number} options.shadowFade - brightness below which squares fade out (0 → 1)
- * @returns {{ resize: Function, render: Function, setDissolve: Function }}
+ * @returns {{ resize: Function, render: Function, setDissolve: Function, setClearing: Function }}
  */
 export function createDitherPass(renderer, { cellSize, color, background, minDensity, maxDensity, shadowFade }) {
     // Hidden image the 3D scene is rendered into. Its size = number of squares.
@@ -133,6 +158,12 @@ export function createDitherPass(renderer, { cellSize, color, background, minDen
             uMaxDensity: { value: maxDensity },
             uShadowFade: { value: shadowFade },
             uDissolve: { value: 0 },
+            // Clearing: empty rectangle (0,0,0,0) = no clearing until setClearing() is called
+            uClearRect: { value: new THREE.Vector4(0, 0, 0, 0) },
+            uClearFeather: { value: 1 },
+            uClearRadius: { value: 0 },
+            uClearHide: { value: 1 },
+            uClearDim: { value: 0.5 },
         },
     });
 
@@ -184,5 +215,37 @@ export function createDitherPass(renderer, { cellSize, color, background, minDen
         material.uniforms.uDissolve.value = amount;
     }
 
-    return { resize, render, setDissolve };
+    /**
+     * Sets the "clearing" zone: a rounded rectangle where the squares disappear
+     * (used behind the hero text so it stays readable).
+     * @param {DOMRect|null} box - zone on screen in CSS px (e.g. from getBoundingClientRect), null = none
+     * @param {Object} [options]
+     * @param {number} [options.padding=0] - extra space around the box (CSS px)
+     * @param {number} [options.feather=48] - width of the soft edge (CSS px)
+     * @param {number} [options.radius=24] - rounded corners (CSS px)
+     * @param {number} [options.hide=1] - share of squares removed inside (0 → 1)
+     * @param {number} [options.dim=0.5] - how much the remaining squares darken (0 → 1)
+     */
+    function setClearing(box, { padding = 0, feather = 48, radius = 24, hide = 1, dim = 0.5 } = {}) {
+        const uniforms = material.uniforms;
+        if (!box) {
+            uniforms.uClearRect.value.set(0, 0, 0, 0);
+            return;
+        }
+        // CSS px (top-left origin) → physical px (bottom-left origin, like gl_FragCoord)
+        const ratio = renderer.getPixelRatio();
+        renderer.getDrawingBufferSize(bufferSize);
+        uniforms.uClearRect.value.set(
+            (box.left - padding) * ratio,
+            bufferSize.y - (box.bottom + padding) * ratio,
+            (box.right + padding) * ratio,
+            bufferSize.y - (box.top - padding) * ratio,
+        );
+        uniforms.uClearFeather.value = feather * ratio;
+        uniforms.uClearRadius.value = radius * ratio;
+        uniforms.uClearHide.value = hide;
+        uniforms.uClearDim.value = dim;
+    }
+
+    return { resize, render, setDissolve, setClearing };
 }

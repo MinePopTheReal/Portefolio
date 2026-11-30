@@ -9,9 +9,11 @@ scene), but each one must be validated with me first.
 ```
 index.html            page structure (French content)
 css/
+  fonts.css           @font-face of the local variable fonts (JetBrains Mono, Epilogue)
   base.css            design tokens (CSS variables in :root), reset, utilities, shared components
                       (incl. .section-bar: the "0N · SECTION ── 01/04 ── info" top bar)
-  layout.css          nav, section spacing, contact, footer
+  layout.css          site header (logo + numbered nav + mobile menu), back-to-top arrow,
+                      section spacing, contact, footer
   sections/*.css      one file per section (hero, career, projects)
 js/
   main.js             entry point (<script type="module">), wires everything
@@ -21,6 +23,8 @@ js/
   sections/project-visual.js  dithered picture in each project square: image converted on the fly,
                       or generated topographic map (seeded by the project's id) when image is null
   sections/project-fog.js  projects "crumble" into the background near the screen edges (Canvas 2D, own CONFIG)
+  ui/nav.js           numbered nav: current section highlighted, label scramble on hover, mobile full-screen menu
+  ui/back-to-top.js   shows the bottom-right arrow once the hero is scrolled past
   effects/scramble.js scrambleText / garbleText: reusable "decoding" text effect
   effects/dither.js   drawDithered(canvas, brightness, ...): Bayer dithering on a 2D canvas (same look as the sphere)
   hero/scene.js       3D scene (Three.js), settings in its CONFIG object
@@ -28,12 +32,14 @@ js/
   hero/contour-texture.js  wavy topographic lines drawn on the sphere's texture
   hero/dot-grid.js    hero background dot grid pushed by a shield around the cursor (Canvas 2D, own CONFIG)
   hero/pointer.js     shared mouse position (mouse only, ignored on touch screens)
+  hero/name-weight.js  "weight wave" on the name: letters near the mouse get bolder (variable font, own CONFIG)
   hero/scroll-progress.js  scroll position → travel / dissolve progress (0 → 1), timing settings
 data/
   career.json         { type: "education"|"experience", title, organization, period, coordinates, description }
                       (displayed in the file's order: oldest first; coordinates e.g. "N 45°45′ E 4°50′")
   projects.json       { id, title, description, image (path or null), tags[], githubUrl, year }
-assets/images, assets/icons
+assets/images, assets/icons (logo.svg = PLACEHOLDER logo; Radix icons are inline SVG in index.html, MIT license file here)
+assets/fonts/        local font files (woff2) + their licenses (all OFL)
 vendor/three/         local copy of Three.js 0.187.0 (loaded via the import map in index.html)
 JOURNAL.md            development log (see workflow below)
 ```
@@ -107,6 +113,15 @@ without me asking; each one must go through the clarification step first.
    Radix Icons (tech logos would rather come from Simple Icons). Dynamic
    typography on key words (e.g. my first/last name) that switches to another
    font on hover, or similar (variable-font animation or ASCII scramble).
+   Done: JetBrains Mono (text, labels) + Epilogue (name, big titles),
+   both variable and OFL-licensed (the repo will be public: only fonts/assets
+   whose license allows redistribution may be committed), self-hosted in assets/fonts; "weight wave" on the name
+   (thin by default, bolder near the mouse; fixed weight on touch screens).
+   The name in index.html is a PLACEHOLDER (8 + 8 letters, like mine).
+   Hero text readability: a "clearing" in the sphere's dither behind the
+   text (squares removed on desktop, only darkened on mobile).
+   Icons: started (Radix menu / close / arrow-up for the header and the
+   back-to-top arrow). Placeholder logo top-left.
 4. **Admin page — postponed.** The site is static; a real login needs a
    backend. For now projects are added by editing `data/projects.json`.
 

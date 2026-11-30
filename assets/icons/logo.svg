@@ -1,0 +1,7 @@
+<!-- PLACEHOLDER LOGO: replace this file with your own logo (keep the name logo.svg,
+     or change the path in index.html). Map-marker style: nested diamonds, yellow center. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+    <rect x="6.5" y="6.5" width="19" height="19" transform="rotate(45 16 16)" stroke="#f5f5f5" stroke-width="1.5"/>
+    <rect x="11" y="11" width="10" height="10" transform="rotate(45 16 16)" stroke="#888888" stroke-width="1"/>
+    <rect x="14" y="14" width="4" height="4" transform="rotate(45 16 16)" fill="#ffd700"/>
+</svg>

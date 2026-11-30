@@ -1,0 +1,26 @@
+/* ============================================================
+   FONTS — loaded from local files (assets/fonts/), not from a CDN.
+   Both are "variable" fonts: ONE file contains every weight
+   (font-weight can be any value in the range, even animated).
+
+   - JetBrains Mono (Fontshare, OFL license): all text and labels
+   - Epilogue       (Fontshare, OFL license): name and big titles
+   Both are under the SIL Open Font License: the files may be shared
+   (e.g. in a public GitHub repo) as long as their license stays next to them.
+   ============================================================ */
+
+@font-face {
+    font-family: 'JetBrains Mono';
+    src: url('../assets/fonts/jetbrains-mono/JetBrainsMono-Variable.woff2') format('woff2');
+    font-weight: 100 800;   /* range available in the variable file */
+    font-style: normal;
+    font-display: swap;     /* show text right away with a fallback font, swap when loaded */
+}
+
+@font-face {
+    font-family: 'Epilogue';
+    src: url('../assets/fonts/epilogue/Epilogue-Variable.woff2') format('woff2');
+    font-weight: 100 900;
+    font-style: normal;
+    font-display: swap;
+}

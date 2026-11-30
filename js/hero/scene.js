@@ -55,13 +55,26 @@ const CONFIG = {
     ditherMinDensity: 0.5,       // share of lit squares in dark areas (0.5 = checkerboard; lower → empty lines appear)
     ditherMaxDensity: 0.94,      // share of lit squares in bright areas (0.94 ≈ one hole per 4×4 tile; 1 = no grain)
     ditherShadowFade: 0.15,      // below this brightness, squares fade out (deep shadows → nothing)
+
+    // "Clearing" behind the hero text (name + subtitle): the sphere's squares
+    // disappear there so the text stays readable
+    clearingPadding: 16,         // extra space around the text (px)
+    clearingFeather: 56,         // width of the soft, grainy edge (px)
+    clearingRadius: 32,          // rounded corners (px)
+    clearingHide: 1,             // share of squares removed behind the text (1 = all)
+    clearingDim: 0.5,            // how much the remaining squares darken (1 = black)
+    // On mobile the text covers most of the sphere: darken it instead of emptying it
+    narrowClearingHide: 0,
+    narrowClearingDim: 0.75,
 };
 
 /**
  * Creates the 3D scene and starts the render loop.
  * @param {HTMLCanvasElement} canvas - the <canvas> to draw into
+ * @param {Object} [options]
+ * @param {HTMLElement} [options.clearingElement] - element whose zone is kept clear of squares (hero text)
  */
-export function initScene(canvas) {
+export function initScene(canvas, { clearingElement } = {}) {
     // The renderer draws the scene into the canvas.
     // alpha: true → transparent background, so the page color shows through.
     // (No antialias here: the dither pass draws pixel-exact squares itself.)
@@ -279,6 +292,17 @@ export function initScene(canvas) {
         isCleared = false;
 
         updateMouseEffects(step);
+        // The clearing follows the text (it scrolls up with the page)
+        if (clearingElement) {
+            const isNarrow = window.innerWidth < CONFIG.narrowScreenWidth;
+            ditherPass.setClearing(clearingElement.getBoundingClientRect(), {
+                padding: CONFIG.clearingPadding,
+                feather: CONFIG.clearingFeather,
+                radius: CONFIG.clearingRadius,
+                hide: isNarrow ? CONFIG.narrowClearingHide : CONFIG.clearingHide,
+                dim: isNarrow ? CONFIG.narrowClearingDim : CONFIG.clearingDim,
+            });
+        }
         ditherPass.render(scene, camera);
     });
 }

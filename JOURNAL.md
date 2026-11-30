@@ -406,3 +406,40 @@
 
 - **Sphère** : on la voyait encore sur les Projets en scrollant vite (le ressort de la dissolution traînait). La dissolution se fait maintenant pendant la pause de fin du Parcours (`dissolveStartAt` 1,5 → `dissolveEndAt` 1,05 dans `js/hero/scroll-progress.js`) et suit le scroll sans ressort (`js/hero/scene.js`). Seul le déplacement reste lissé.
 - **Brouillard → effritement** : le brouillard gris faisait « 2 gros rectangles ». Remplacé par un effritement : les projets se dissolvent en carrés noirs (couleur du fond) près des bords, sur une bande plus étroite (14 % / 10 % sur mobile), avec un contour irrégulier qui dérive. Aucune forme visible, le fond reste noir. Fichier : `js/sections/project-fog.js`.
+
+## 2026-11-30 — Polices, étape 1 : chargement local
+
+- Duo choisi : **JetBrains Mono** (texte, étiquettes) + **Clash Display** (nom, grands titres : hero, étapes du Parcours, projets, Contact). Toutes deux de Fontshare, en version **variable** (un seul fichier = toutes les graisses, animables → pour la « vague de graisse » sur le nom).
+- Chargement **en local** (choix : indépendance + vie privée) : `assets/fonts/` avec les licences (OFL pour JetBrains Mono, ITF FFL pour Clash Display, qui autorise l'auto-hébergement), déclarées dans `css/fonts.css`, préchargées dans `index.html` (`<link rel="preload">`).
+- `css/base.css` : `--font-mono` / nouveau `--font-display` (l'ancien `--font-sans`, inutilisé, est supprimé).
+- Avant cette étape, aucune police n'était chargée : le site utilisait la police monospace du système.
+- Fichiers : `css/fonts.css` (nouveau), `assets/fonts/` (nouveau), `index.html`, `css/base.css`, `css/sections/hero.css`, `career.css`, `projects.css`, `CLAUDE.md`.
+
+## 2026-11-30 — Polices, étape 2 : vague de graisse sur le nom
+
+- Le titre du hero devient le nom. **Nom provisoire** « Victoire Delacour » (8 + 8 lettres comme le vrai, que je préfère ne pas mettre pour l'instant) → à remplacer dans `index.html`.
+- **Vague de graisse** : le nom est découpé en une `<span>` par lettre ; à la souris, il est fin (250) et les lettres proches du curseur s'épaississent jusqu'à 700 (courbe douce sur 220 px), avec un suivi lissé. Sans souris (tactile) ou avec « réduire les animations » : graisse fixe 600.
+- Positions des lettres mesurées une fois (et au redimensionnement / chargement de la police), pas à chaque image, pour que la vague ne « se poursuive » pas elle-même quand les lettres s'élargissent.
+- Accessibilité : `aria-label` avec le nom complet sur le `<h1>`, lettres masquées aux lecteurs d'écran.
+- Fichiers : `js/hero/name-weight.js` (nouveau), `js/main.js`, `index.html`, `css/sections/hero.css`, `CLAUDE.md`.
+
+## 2026-11-30 — Lisibilité du hero + cadre de la page (logo, navigation, flèche)
+
+- **Clairière** : derrière le nom et le sous-titre, la trame de la sphère se vide dans un rectangle arrondi au bord granuleux (shader `js/hero/dither-pass.js`, `setClearing()`), qui suit le texte au scroll. Sur mobile, le texte couvre presque toute la sphère → on l'**assombrit** seulement au lieu de la vider. Réglages `clearing…` dans le `CONFIG` de `js/hero/scene.js`.
+- **Logo provisoire** en haut à gauche (`assets/icons/logo.svg` : losanges imbriqués, centre jaune ; sans initiales car le vrai nom n'est pas encore mis). Clic = retour en haut.
+- **Navigation numérotée** (`01 Accueil · 02 Parcours · 03 Projets · 04 Contact`) : section courante en jaune avec un losange, libellé qui se décode au survol. **Mobile** : bouton « Menu » en haut à droite → liste plein écran (fermeture par le bouton, un lien ou Échap), la page ne défile plus derrière.
+- **Flèche « remonter »** en bas à droite, apparaît après le hero.
+- Premières **icônes Radix** (menu, fermer, flèche) collées en SVG dans `index.html` pour prendre la couleur du texte ; licence MIT dans `assets/icons/`.
+- `scroll-behavior: smooth` désactivé si « réduire les animations ».
+- Fichiers : `js/ui/nav.js`, `js/ui/back-to-top.js` (nouveau dossier `js/ui/`), `js/hero/dither-pass.js`, `js/hero/scene.js`, `js/main.js`, `index.html`, `css/layout.css`, `css/base.css`, `assets/icons/`, `CLAUDE.md`.
+- **Ajustements nav** : numéros plus petits que les libellés (10 px, alignés sur la même ligne de texte). Le survol faisait un « flash » (tout le mot devenait des symboles d'un coup, qui paraissent plus denses) → nouvelle option `window` de `scrambleText()` : seuls 2 caractères brouillés balaient le mot, le reste reste lisible.
+- **Flash au survol (vraie cause)** : les ligatures de JetBrains Mono fusionnaient certaines paires de symboles brouillés (`<=`, `->`, `++`…) en un seul glyphe plus large. Désactivées sur tout le site (`font-variant-ligatures: none` dans `css/base.css`).
+- **Décalage au survol (suite)** : sur certains navigateurs, les symboles du brouillage n'ont pas exactement la largeur des lettres ; la nav étant calée à droite, « Contact » poussait tous les liens. Chaque libellé a maintenant une **largeur fixe** = son nombre de caractères (`--chars`, unité `ch`), sur ordinateur.
+
+## 2026-11-30 — Licences : Clash Display remplacée par Epilogue
+
+- Le dépôt GitHub sera **public** → priorité aux licences. Clash Display (licence ITF FFL) autorise l'usage sur son site mais **interdit la redistribution** (dont un dépôt public).
+- Remplacée par **Epilogue** (Fontshare, licence **OFL** = libre, redistribuable avec sa licence), la plus proche visuellement parmi les polices OFL variables de Fontshare (comparées sur une planche : Space Grotesk, Archivo, Epilogue, Familjen Grotesk, Sora, Outfit). Graisse 100 → 900 : vague du nom réglée de 200 à 800.
+- Le fichier Clash Display n'avait jamais été commité → rien à nettoyer dans l'historique git.
+- Audit des licences du projet : Three.js (MIT), icônes Radix (MIT), JetBrains Mono (OFL), Epilogue (OFL) → tout est publiable, chaque licence est à côté de ses fichiers.
+- Fichiers : `assets/fonts/epilogue/` (nouveau), `assets/fonts/clash-display/` (supprimé), `css/fonts.css`, `css/base.css`, `css/sections/hero.css`, `index.html`, `js/hero/name-weight.js`, `CLAUDE.md`.

@@ -17,10 +17,10 @@
     --border: #2a2a2a;
 
     /* ---- Typography ---- */
-    /* Note: these fonts are not loaded yet (no <link> to a font provider),
-       so the browser uses the fallbacks. Will be handled in the fonts step. */
-    --font-mono: 'IBM Plex Mono', 'Fira Code', 'JetBrains Mono', monospace;
-    --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
+    /* Fonts are declared in css/fonts.css (local files in assets/fonts/).
+       The names after the first one are fallbacks, used while loading. */
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;     /* text, labels */
+    --font-display: 'Epilogue', system-ui, sans-serif;          /* name, big titles */
 
     --fs-xs: 0.75rem;    --fs-sm: 0.875rem;   --fs-base: 1rem;
     --fs-lg: 1.125rem;   --fs-xl: 1.5rem;     --fs-2xl: 2rem;
@@ -71,15 +71,24 @@
 
 html {
     font-size: 16px;
-    scroll-behavior: smooth;
+    scroll-behavior: smooth;             /* anchor links (#career...) scroll smoothly */
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+}
+
+/* Visitors who asked for less motion: anchor links jump directly */
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
 }
 
 body {
     min-height: 100vh;
     line-height: var(--leading-normal);
     font-family: var(--font-mono);
+    /* JetBrains Mono merges some character pairs into one wide symbol
+       ("<=", "->", "++"...): handy for code, but it makes the scramble
+       effect "flash". Turned off everywhere. */
+    font-variant-ligatures: none;
     background-color: var(--bg);
     color: var(--fg);
     overflow-x: hidden;
@@ -119,6 +128,7 @@ ul, ol { list-style: none; }
    ------------------------------------------------------------ */
 /* Section heading with a short yellow underline */
 .section-title {
+    font-family: var(--font-display);
     font-size: var(--fs-3xl);
     font-weight: 700;
     line-height: var(--leading-tight);
