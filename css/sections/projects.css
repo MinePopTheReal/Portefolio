@@ -1,54 +1,236 @@
 /* ============================================================
-   PROJECTS — project cards
-   (temporary layout: this section will be redesigned)
+   PROJECTS — square carousel pinned on screen while scrolling
+   (behavior in js/sections/projects.js)
    ============================================================ */
 
-/* Responsive grid: as many 320px+ columns as fit */
-.projects-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+/* The section is taller than the screen: one screen + the scroll distance
+   needed to go through the projects (--projects-extra-screens is set by projects.js). */
+.section--projects {
+    position: relative;
+    height: calc(100vh + var(--projects-extra-screens, 1) * 100vh);
+
+    /* Size of one square and space between two squares.
+       min(26vw, 46vh) = 26% of the screen width, but never taller than 46%
+       of its height (so it fits on wide, short screens). */
+    --project-size: min(26vw, 46vh);
+    --project-gap: var(--space-6);
+}
+
+/* Stays stuck to the screen while the section scrolls past */
+.projects-window {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow: hidden;            /* hides the projects that slid out of the screen */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;     /* bar + carousel + scale centered vertically */
     gap: var(--space-5);
 }
 
-/* Image area, fixed 16:10 ratio */
-.project-card__media {
-    aspect-ratio: 16 / 10;
-    border-radius: var(--radius-sm);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    margin-bottom: var(--space-3);
-    overflow: hidden;
-    position: relative;
-}
-.project-card__media img {
-    width: 100%; height: 100%;
-    object-fit: cover; /* fills the area without distortion (crops if needed) */
-    transition: transform var(--transition-slow);
-}
-.project-card:hover .project-card__media img { transform: scale(1.03); }
-
-/* Shown when a project has no image */
-.project-card__placeholder {
-    width: 100%; height: 100%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: var(--fs-sm);
-    color: var(--fg-muted);
+/* ------------------------------------------------------------
+   FOG — canvas above the carousel (drawn by project-fog.js).
+   Taller than the carousel (28px above and below, faded by the JS's
+   "edgeFade") so the fog has soft top and bottom edges.
+   ------------------------------------------------------------ */
+.projects-viewport { position: relative; }
+.projects-fog {
+    position: absolute;
+    top: -28px;
+    left: 0;
+    width: 100%;
+    height: calc(100% + 56px);
+    pointer-events: none;        /* clicks and hover go through to the projects */
 }
 
-.project-card__title { font-size: var(--fs-xl); font-weight: 600; margin-bottom: var(--space-1); }
-.project-card__year  { font-size: var(--fs-xs); color: var(--fg-muted); margin-bottom: var(--space-2); }
-.project-card__description {
-    font-size: var(--fs-base);
-    color: var(--fg-muted);
-    margin-bottom: var(--space-3);
-    line-height: var(--leading-relaxed);
-}
-
-.project-card__tags { display: flex; flex-wrap: wrap; gap: var(--space-1); }
-
-.project-card__links {
+/* ------------------------------------------------------------
+   CAROUSEL — a row of squares; projects.js moves it sideways
+   with transform: translateX(...)
+   ------------------------------------------------------------ */
+.projects-track {
     display: flex;
-    gap: var(--space-3);
-    margin-top: var(--space-3);
+    gap: var(--project-gap);
+    width: max-content;          /* as wide as all the projects together */
+    will-change: transform;      /* hint to the browser: this moves often */
+}
+
+.project {
+    width: var(--project-size);
+    flex-shrink: 0;              /* never squeezed by the flex row */
+    opacity: 0.35;               /* neighbors are dimmed... */
+    transition: opacity var(--transition-slow);
+}
+.project.is-current { opacity: 1; } /* ...the current project is fully visible */
+
+/* The whole project is a link to GitHub (or a plain block if it has none) */
+.project__link {
+    display: block;
+    color: inherit;
+}
+.project__link:hover,
+.project__link:focus { color: inherit; } /* cancel the global yellow link color */
+.project__link:focus-visible { outline: none; } /* the viewfinder shows the focus instead */
+
+/* ------------------------------------------------------------
+   SQUARE FRAME + VIEWFINDER CORNERS
+   ------------------------------------------------------------ */
+.project__frame {
+    position: relative;
+    aspect-ratio: 1;             /* always a square */
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+}
+/* Dithered picture (canvas drawn by js/sections/project-visual.js) */
+.project__visual {
+    width: 100%;
+    height: 100%;
+}
+
+/* The 4 corners of the viewfinder. Each one is a small "L" (two borders).
+   --x / --y = direction towards the outside (-1 or 1);
+   --spread = distance from the frame's corner (positive = outside).
+   On hover, --spread goes negative: the corners close in on the square. */
+.project__corner {
+    --spread: 10px;
+    position: absolute;
+    width: 14px;
+    height: 14px;
+    border: 0 solid var(--fg-muted);
+    opacity: 0.5;
+    transform: translate(calc(var(--x) * var(--spread)), calc(var(--y) * var(--spread)));
+    transition: transform var(--transition-base), border-color var(--transition-base), opacity var(--transition-base);
+}
+.project__corner--tl { top: 0;    left: 0;  --x: -1; --y: -1; border-top-width: 1px;    border-left-width: 1px; }
+.project__corner--tr { top: 0;    right: 0; --x: 1;  --y: -1; border-top-width: 1px;    border-right-width: 1px; }
+.project__corner--bl { bottom: 0; left: 0;  --x: -1; --y: 1;  border-bottom-width: 1px; border-left-width: 1px; }
+.project__corner--br { bottom: 0; right: 0; --x: 1;  --y: 1;  border-bottom-width: 1px; border-right-width: 1px; }
+
+/* "GitHub ↗" label, appears in the top right corner on hover */
+.project__hint {
+    position: absolute;
+    top: var(--space-3);
+    right: var(--space-3);
+    padding: 2px var(--space-1);
+    background: var(--bg);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+    opacity: 0;
+    transition: opacity var(--transition-base);
+}
+
+/* Hover (mouse) or keyboard focus: viewfinder locks onto the project.
+   :is(a, b) = "a or b" */
+.project__link:is(:hover, :focus-visible) .project__corner {
+    --spread: -6px;
+    border-color: var(--accent);
+    opacity: 1;
+}
+.project__link:is(:hover, :focus-visible) .project__hint { opacity: 1; }
+
+/* ------------------------------------------------------------
+   CAPTION under the square
+   ------------------------------------------------------------ */
+.project__caption {
+    display: grid;
+    gap: var(--space-1);
+    padding-top: var(--space-3);
+}
+.project__meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    color: var(--fg-muted);
+}
+.project__number { color: var(--fg); }
+.project__title {
+    font-size: var(--fs-lg);
+    font-weight: 600;
+    line-height: var(--leading-tight);
+    text-transform: uppercase;
+}
+.project__tags {
+    font-size: var(--fs-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--accent);
+}
+.project__description {
     font-size: var(--fs-sm);
+    line-height: var(--leading-normal);
+    color: var(--fg-muted);
+    /* Cut after 3 lines with "…" (keeps every project the same height) */
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Shown when projects.json is empty */
+.projects-empty {
+    padding: var(--space-5) var(--container-padding);
+    color: var(--fg-muted);
+}
+
+/* ------------------------------------------------------------
+   SCALE — like a map's scale bar: one tick per project,
+   the yellow fill follows the carousel
+   ------------------------------------------------------------ */
+.projects-scale {
+    position: relative;
+    width: min(420px, 70%);
+    margin: 0 auto;
+    padding-bottom: var(--space-4);   /* room for the labels under the ticks */
+}
+.projects-scale__line {
+    height: 1px;
+    border-top: 1px dashed var(--border);
+}
+.projects-scale__fill {
+    height: 1px;
+    margin-top: -1px;
+    width: 0;                          /* set by projects.js */
+    background: var(--accent);
+}
+/* Ticks are spread from the left end to the right end of the line */
+.projects-scale__ticks {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    justify-content: space-between;
+}
+.projects-scale__tick {
+    position: relative;
+    width: 0;                          /* zero width: only the mark and label stick out */
+}
+.projects-scale__tick::before {        /* the small vertical mark */
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 0;
+    width: 1px;
+    height: 9px;
+    background: var(--fg-muted);
+}
+.projects-scale__tick span {           /* "01", "02"... under the mark */
+    position: absolute;
+    top: 10px;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: var(--fs-xs);
+    color: var(--fg-muted);
+}
+.projects-scale__tick.is-reached::before { background: var(--accent); }
+.projects-scale__tick.is-current span    { color: var(--fg); }
+
+/* ------------------------------------------------------------
+   MOBILE — one big square, neighbors peek from the sides
+   ------------------------------------------------------------ */
+@media (max-width: 768px) {
+    .section--projects {
+        --project-size: min(68vw, 42vh);
+        --project-gap: var(--space-4);
+    }
 }

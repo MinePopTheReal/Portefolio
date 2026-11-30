@@ -8,21 +8,25 @@
      travel   0 → 1 : from the top of the page until the Career section
                       is well into the window (sphere slides right)
      (pause)          the sphere stays half visible while reading Career
-     dissolve 0 → 1 : while the Projects section comes up from the bottom
-                      of the window (sphere dissolves into the dither grain)
+     dissolve 0 → 1 : during the end pause of Career (just before Projects
+                      comes up from the bottom of the window), the sphere
+                      dissolves into the dither grain
    ============================================================ */
 
 /* ------------------------------------------------------------
    SETTINGS
    ------------------------------------------------------------ */
 // Positions are a share of the window height, measured from the top of the
-// window: 0 = top edge, 0.5 = middle, 1 = bottom edge.
+// window: 0 = top edge, 0.5 = middle, 1 = bottom edge, above 1 = still below
+// the window (1.5 = half a screen under its bottom edge).
 const CONFIG = {
     // The sphere has finished sliding right when the top of Career is here
     travelEndAt: 0.3,
-    // The sphere starts / finishes dissolving when the top of Projects is here
-    dissolveStartAt: 0.9,
-    dissolveEndAt: 0.4,
+    // The sphere starts / finishes dissolving when the top of Projects is here.
+    // Both are above 1: it is fully gone before Projects enters the screen.
+    // (Career's end pause is 0.6 screen long, see js/sections/career.js.)
+    dissolveStartAt: 1.5,
+    dissolveEndAt: 1.05,
 };
 
 const careerSection = document.getElementById('career');

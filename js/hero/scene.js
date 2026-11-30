@@ -139,18 +139,19 @@ export function initScene(canvas) {
 
     /* ---------- Scroll: slide right, spin, then dissolve ---------- */
 
-    // Smoothed progress actually used to place the sphere. They chase the
+    // Smoothed progress actually used to place the sphere: it chases the
     // real scroll progress with a spring, instead of copying it directly.
+    // (Only "travel" is smoothed: "dissolve" follows the scroll exactly, so a
+    // fast scroll can never leave the sphere visible over the Projects.)
     const smooth = {
         travel: 0, travelSpeed: 0,
-        dissolve: 0, dissolveSpeed: 0,
         isStarted: false,
     };
 
     /**
      * Moves one smoothed value towards its target with a damped spring
      * (same physics as the dots of the hero: pull + speed loss).
-     * @param {string} key - 'travel' or 'dissolve'
+     * @param {string} key - name of the value in `smooth` (e.g. 'travel')
      * @param {number} target - real progress from the scroll
      * @param {number} step - frame duration, in 60fps frames
      */
@@ -180,16 +181,14 @@ export function initScene(canvas) {
         if (!smooth.isStarted) {
             // First frame (e.g. page reloaded halfway down): start in place, no animation
             smooth.travel = target.travel;
-            smooth.dissolve = target.dissolve;
             smooth.isStarted = true;
         } else {
             springTowards('travel', target.travel, step);
-            springTowards('dissolve', target.dissolve, step);
         }
 
-        // travel may overshoot a tiny bit (inertia); dissolve must stay between 0 and 1
+        // travel may overshoot a tiny bit (inertia); dissolve comes straight from the scroll
         const travel = smooth.travel;
-        const dissolve = THREE.MathUtils.clamp(smooth.dissolve, 0, 1);
+        const dissolve = target.dissolve;
 
         // How much of the 3D world is visible at the sphere's depth (z = 0).
         // tan(half field of view) × distance = half the visible height.

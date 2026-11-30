@@ -20,41 +20,13 @@
 }
 
 /* Content uses the left part of the screen: the sphere is on the right */
-.career-bar,
+.section--career .section-bar,
 .career-route {
     max-width: min(640px, 58%);
 }
 
-/* ------------------------------------------------------------
-   TOP BAR — "02 · PARCOURS ──── 02/04 ──── N 45°45′ E 4°50′"
-   ------------------------------------------------------------ */
-.career-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-6);
-    font-size: var(--fs-xs);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
-}
-.career-bar__title {
-    font-size: inherit;
-    font-weight: 500;
-    color: var(--fg);
-}
-/* Thin horizontal lines between the labels; flex: 1 = they share the free space */
-.career-bar__rule {
-    flex: 1;
-    min-width: var(--space-3);
-    height: 1px;
-    background: var(--border);
-}
-.career-bar__counter {
-    color: var(--accent);
-    font-variant-numeric: tabular-nums; /* digits of equal width: no jitter while scrambling */
-}
-.career-bar__coordinates { white-space: nowrap; }
+/* The top bar itself is the shared .section-bar component (css/base.css) */
+.section--career .section-bar { margin-bottom: var(--space-6); }
 
 /* ------------------------------------------------------------
    ROUTE — dashed vertical line, filled in yellow as you scroll
@@ -215,7 +187,6 @@
    ------------------------------------------------------------ */
 @media (max-width: 768px) {
     .career-window { padding-top: 12vh; }
-    .career-bar,
+    .section--career .section-bar,
     .career-route { max-width: none; }
-    .career-bar { flex-wrap: wrap; }
 }

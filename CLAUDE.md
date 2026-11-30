@@ -10,14 +10,19 @@ scene), but each one must be validated with me first.
 index.html            page structure (French content)
 css/
   base.css            design tokens (CSS variables in :root), reset, utilities, shared components
+                      (incl. .section-bar: the "0N · SECTION ── 01/04 ── info" top bar)
   layout.css          nav, section spacing, contact, footer
   sections/*.css      one file per section (hero, career, projects)
 js/
   main.js             entry point (<script type="module">), wires everything
   data.js             loadData(fileName): fetches a JSON file from data/
   sections/career.js  Career "map itinerary" pinned while scrolling (initCareer, own CONFIG)
-  sections/projects.js renderProjects
-  effects/scramble.js scrambleText(element, text): reusable "decoding" text effect
+  sections/projects.js Projects square carousel pinned while scrolling (initProjects, own CONFIG)
+  sections/project-visual.js  dithered picture in each project square: image converted on the fly,
+                      or generated topographic map (seeded by the project's id) when image is null
+  sections/project-fog.js  projects "crumble" into the background near the screen edges (Canvas 2D, own CONFIG)
+  effects/scramble.js scrambleText / garbleText: reusable "decoding" text effect
+  effects/dither.js   drawDithered(canvas, brightness, ...): Bayer dithering on a 2D canvas (same look as the sphere)
   hero/scene.js       3D scene (Three.js), settings in its CONFIG object
   hero/dither-pass.js converts the rendered 3D scene into a grid of dithered squares (shader)
   hero/contour-texture.js  wavy topographic lines drawn on the sphere's texture
@@ -77,7 +82,8 @@ without me asking; each one must go through the clarification step first.
    the shield's edge (yellow only there), with a fading trail. On scroll:
    the sphere spins half a turn around its vertical axis, slides right (half
    visible on Career, same size), pauses, then dissolves into the dither
-   pattern as Projects comes up; every section at least full-screen height;
+   pattern during Career's end pause (fully gone before Projects enters,
+   dissolve follows the scroll with no spring lag); every section at least full-screen height;
    Career and Projects have transparent backgrounds (the 3D layer is behind
    the content). Mobile: fixed light, the sphere fits the screen and gets
    smaller as it slides right. The Career redesign must keep the right side
@@ -87,8 +93,16 @@ without me asking; each one must go through the clarification step first.
    scrolling: a dashed line fills in yellow and reveals steps one by one
    (scramble effect), top bar "02 · PARCOURS — 02/04 — coordinates of the
    current step", descriptions open on hover (desktop) / click (all),
-   content on the left ~58% (sphere on the right). Projects: to do (the
-   current card grid feels flat).
+   content on the left ~58% (sphere on the right). Projects: done —
+   carousel pinned on screen (CSS sticky), scroll slides it one project at a
+   time with a spring; 3 square projects visible (1 on mobile), current one
+   centered, neighbors dimmed; top bar "03 · PROJETS — 02/03 — year"; scale
+   bar with one tick per project; hover = yellow viewfinder corners + title
+   scramble + "GitHub ↗"; click opens githubUrl (not clickable without one).
+   Titles of non-current projects stay scrambled. Dithered images
+   (automatic conversion, generated topographic map when image is null),
+   projects "crumble" into the black background near both screen edges
+   (dithered, irregular, slowly drifting edge — no gray fog band). Done (fine-tuning possible).
 3. **Fonts & icons** — fonts from Fontshare (fontshare.com), UI icons from
    Radix Icons (tech logos would rather come from Simple Icons). Dynamic
    typography on key words (e.g. my first/last name) that switches to another

@@ -165,3 +165,37 @@ ul, ol { list-style: none; }
     transition: border-color var(--transition-fast), color var(--transition-fast);
 }
 .tag:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Section top bar, cartographic style:
+   "02 · PARCOURS ──── 02/04 ──── N 45°45′ E 4°50′"
+   Used by Career and Projects. The counter and info are filled by their JS. */
+.section-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+}
+.section-bar__title {
+    font-size: inherit;
+    font-weight: 500;
+    color: var(--fg);
+}
+/* Thin horizontal lines between the labels; flex: 1 = they share the free space */
+.section-bar__rule {
+    flex: 1;
+    min-width: var(--space-3);
+    height: 1px;
+    background: var(--border);
+}
+.section-bar__counter {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums; /* digits of equal width: no jitter while scrambling */
+}
+.section-bar__info { white-space: nowrap; }
+
+@media (max-width: 768px) {
+    .section-bar { flex-wrap: wrap; }
+}

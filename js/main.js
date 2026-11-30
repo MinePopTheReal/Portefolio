@@ -6,7 +6,7 @@
    ============================================================ */
 import { loadData } from './data.js';
 import { initCareer } from './sections/career.js';
-import { renderProjects } from './sections/projects.js';
+import { initProjects } from './sections/projects.js';
 import { initScene } from './hero/scene.js';
 import { initDotGrid } from './hero/dot-grid.js';
 
@@ -40,7 +40,7 @@ async function init() {
     ]);
 
     initCareer(career);
-    renderProjects(projects);
+    initProjects(projects);
 }
 
 init();

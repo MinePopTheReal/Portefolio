@@ -25,5 +25,23 @@
         "tags": ["Python", "PyTorch", "Discord.py", "React"],
         "githubUrl": "https://github.com/tonuser/mod-bot",
         "year": 2023
+    },
+    {
+        "id": "mod-bot1",
+        "title": "Bot Discord modération ML",
+        "description": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+        "image": null,
+        "tags": ["Python", "PyTorch", "Discord.py", "React"],
+        "githubUrl": "https://github.com/tonuser/mod-bot",
+        "year": 2023
+    },
+    {
+        "id": "mod-bot2",
+        "title": "Bot Discord modération ML",
+        "description": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+        "image": null,
+        "tags": ["Python", "PyTorch", "Discord.py", "React"],
+        "githubUrl": "https://github.com/tonuser/mod-bot",
+        "year": 2023
     }
 ]

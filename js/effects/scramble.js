@@ -38,13 +38,9 @@ export function scrambleText(element, finalText, { duration = 600 } = {}) {
         // Number of characters already "settled" (final), from the left
         const settledCount = Math.floor(progress * finalText.length);
 
-        let text = finalText.slice(0, settledCount);
-        for (let i = settledCount; i < finalText.length; i++) {
-            const char = finalText[i];
-            // Keep spaces as spaces, so words keep their shape while decoding
-            text += char === ' ' ? ' ' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
-        }
-        element.textContent = text;
+        // Real text on the left, random glyphs on the right
+        // (spaces kept, so words keep their shape while decoding)
+        element.textContent = randomGlyphs(finalText, settledCount);
 
         if (progress < 1) {
             runningAnimations.set(element, requestAnimationFrame(frame));
@@ -52,4 +48,32 @@ export function scrambleText(element, finalText, { duration = 600 } = {}) {
     }
 
     runningAnimations.set(element, requestAnimationFrame(frame));
+}
+
+/**
+ * Replaces an element's text with random glyphs of the same shape
+ * (same length, spaces kept): the text stays "encoded", unreadable.
+ * Stops any scramble animation running on that element.
+ * @param {HTMLElement} element
+ * @param {string} text - the real text (only its length and spaces are used)
+ */
+export function garbleText(element, text) {
+    cancelAnimationFrame(runningAnimations.get(element));
+    element.textContent = randomGlyphs(text, 0);
+}
+
+/**
+ * Builds the text shown while scrambling: the first `settledCount` characters
+ * are the real ones, the rest are random glyphs (spaces stay spaces).
+ * @param {string} text
+ * @param {number} settledCount
+ * @returns {string}
+ */
+function randomGlyphs(text, settledCount) {
+    let result = text.slice(0, settledCount);
+    for (let i = settledCount; i < text.length; i++) {
+        const char = text[i];
+        result += char === ' ' ? ' ' : GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+    }
+    return result;
 }

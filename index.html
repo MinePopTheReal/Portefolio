@@ -55,12 +55,12 @@
             <div class="career-window">
                 <div class="container career-layout">
                     <!-- Top bar: section number, step counter, coordinates of the current step -->
-                    <header class="career-bar">
-                        <h2 class="career-bar__title">02 · Parcours</h2>
-                        <span class="career-bar__rule" aria-hidden="true"></span>
-                        <span class="career-bar__counter" id="career-counter">00/00</span>
-                        <span class="career-bar__rule" aria-hidden="true"></span>
-                        <span class="career-bar__coordinates" id="career-coordinates"></span>
+                    <header class="section-bar">
+                        <h2 class="section-bar__title">02 · Parcours</h2>
+                        <span class="section-bar__rule" aria-hidden="true"></span>
+                        <span class="section-bar__counter" id="career-counter">00/00</span>
+                        <span class="section-bar__rule" aria-hidden="true"></span>
+                        <span class="section-bar__info" id="career-coordinates"></span>
                     </header>
 
                     <!-- Itinerary: vertical line + one step per entry -->
@@ -76,12 +76,35 @@
             </div>
         </section>
 
-        <!-- Projects -->
-        <section id="projects" class="section section--projects">
-            <div class="container">
-                <h2 class="section-title">Projets</h2>
-                <div class="projects-grid" id="projects-grid">
-                    <!-- Filled by js/sections/projects.js from data/projects.json -->
+        <!-- Projects: a carousel pinned on screen while scrolling.
+             Scrolling the page slides the projects horizontally, one at a time
+             (height and behavior in js/sections/projects.js). -->
+        <section id="projects" class="section--projects">
+            <div class="projects-window">
+                <div class="container">
+                    <!-- Top bar: section number, project counter, year of the current project -->
+                    <header class="section-bar">
+                        <h2 class="section-bar__title">03 · Projets</h2>
+                        <span class="section-bar__rule" aria-hidden="true"></span>
+                        <span class="section-bar__counter" id="projects-counter">00/00</span>
+                        <span class="section-bar__rule" aria-hidden="true"></span>
+                        <span class="section-bar__info" id="projects-year"></span>
+                    </header>
+                </div>
+
+                <!-- The row of square projects, moved sideways by projects.js -->
+                <div class="projects-viewport">
+                    <ol class="projects-track" id="projects-track">
+                        <!-- Filled by js/sections/projects.js from data/projects.json -->
+                    </ol>
+                    <!-- Dithered fog on both sides, above the projects (js/sections/project-fog.js) -->
+                    <canvas class="projects-fog" id="projects-fog" aria-hidden="true"></canvas>
+                </div>
+
+                <!-- Map-like scale under the carousel: one tick per project -->
+                <div class="projects-scale" aria-hidden="true">
+                    <div class="projects-scale__line"><div class="projects-scale__fill" id="projects-scale-fill"></div></div>
+                    <ol class="projects-scale__ticks" id="projects-scale-ticks"></ol>
                 </div>
             </div>
         </section>

@@ -373,3 +373,36 @@
 - **Correctif** :
   - `js/hero/scene.js` : `springTowards` « colle » la valeur sur sa cible quand elle en est très proche et presque immobile.
   - `js/hero/dither-pass.js` : le shader tolère une petite marge (`dissolve < 0.001` = pas de dissolution), par sécurité.
+
+## 2026-11-30 — Refonte des Projets, étape 1 : carrousel épinglé
+
+- **Concept** (défini ensemble) : carrousel de projets carrés ; 3 visibles (1 sur mobile), le projet courant au centre, les voisins atténués. Plus tard : images tramées (étape 2) et « brouillard » tramé qui dérive sur les côtés (étape 3).
+- **Navigation** : section épinglée comme le Parcours (pas d'interception de la molette = pas de scrolljacking) ; le scroll fait avancer d'un projet à la fois, avec un petit ressort (0,35 s, 1 % de rebond).
+- **Survol** : « viseur cartographique » — 4 coins jaunes se resserrent, le titre se décode, « GitHub ↗ » apparaît. Aussi au clavier (Tab).
+- **Clic** : ouvre `githubUrl` dans un nouvel onglet ; un projet sans lien n'est pas cliquable. Format du JSON inchangé.
+- **Repères** : barre du haut `03 · PROJETS ── 02/03 ── 2023` et échelle graduée sous le carrousel (un trait par projet, remplissage jaune).
+- **Refactor** : la barre du haut est devenue un composant commun `.section-bar` (`css/base.css`), utilisé par le Parcours et les Projets.
+- Fichiers : `index.html`, `css/base.css`, `css/sections/career.css`, `css/sections/projects.css` (réécrit), `js/sections/projects.js` (réécrit, `renderProjects` → `initProjects`), `js/main.js`, `CLAUDE.md`.
+- **Ajustement** : les titres des projets non courants restent brouillés (illisibles) ; le titre se décode quand le projet arrive au centre, et se rebrouille quand il en part. Plus d'animation au survol sur le titre. Nouvelle fonction `garbleText()` dans `js/effects/scramble.js` ; `aria-label` sur le titre pour que les lecteurs d'écran lisent toujours le vrai texte.
+
+## 2026-11-30 — Refonte des Projets, étape 2 : images tramées
+
+- Défilement raccourci : `scrollPerProject` 0,7 → 0,4 écran entre deux projets.
+- **Images tramées** : chaque carré est un `<canvas>`. Une image de `projects.json` est convertie à la volée en petits carrés (trame de Bayer 4×4, même rendu que la sphère), avec recadrage carré centré et contraste automatique.
+- **Sans image** (`image: null`, ou image introuvable) : une carte topographique est générée (quelques « collines », courbes de niveau à épaisseur constante). Sa forme dépend de l'`id` du projet → chaque projet a sa carte, toujours la même.
+- Fichiers : `js/effects/dither.js` (nouveau, tramage réutilisable sur canvas 2D), `js/sections/project-visual.js` (nouveau), `js/sections/projects.js`, `css/sections/projects.css`, `CLAUDE.md`.
+- Décision : tramage en Canvas 2D plutôt qu'avec Three.js/WebGL (images petites et statiques : plus simple, aucun risque de dépasser la limite de contextes WebGL).
+
+## 2026-11-30 — Refonte des Projets, étape 3 : brouillard tramé
+
+- Un `<canvas>` posé sur le carrousel peint, sur chaque côté de l'écran, des petits carrés qui cachent les projets : de plus en plus denses vers le bord (complètement couvert tout au bord).
+- Un « bruit » doux (comme des nuages) rend le contour irrégulier (côtés, haut et bas) et place les carrés gris ; il glisse lentement → le brouillard dérive.
+- Rendu 1-bit : chaque carré couvert est soit gris, soit couleur du fond, jamais entre les deux (premier essai en dégradé lisse = trop « photo floue »).
+- Animation en pause hors écran (IntersectionObserver) et figée si « réduire les animations » est activé.
+- Fichiers : `js/sections/project-fog.js` (nouveau), `js/effects/dither.js` (export de la matrice `BAYER`), `js/sections/projects.js`, `css/sections/projects.css`, `index.html`, `CLAUDE.md`.
+- La refonte des Projets est terminée.
+
+## 2026-11-30 — Ajustements : sphère et bords des Projets
+
+- **Sphère** : on la voyait encore sur les Projets en scrollant vite (le ressort de la dissolution traînait). La dissolution se fait maintenant pendant la pause de fin du Parcours (`dissolveStartAt` 1,5 → `dissolveEndAt` 1,05 dans `js/hero/scroll-progress.js`) et suit le scroll sans ressort (`js/hero/scene.js`). Seul le déplacement reste lissé.
+- **Brouillard → effritement** : le brouillard gris faisait « 2 gros rectangles ». Remplacé par un effritement : les projets se dissolvent en carrés noirs (couleur du fond) près des bords, sur une bande plus étroite (14 % / 10 % sur mobile), avec un contour irrégulier qui dérive. Aucune forme visible, le fond reste noir. Fichier : `js/sections/project-fog.js`.
