@@ -4,7 +4,7 @@
    ============================================================ */
 import * as THREE from 'three';
 import { createDitherPass } from './dither-pass.js';
-import { createContourTexture } from './contour-texture.js';
+import { createPlanet } from './planet.js';
 import { pointer } from './pointer.js';
 import { getScrollProgress } from './scroll-progress.js';
 
@@ -12,16 +12,25 @@ import { getScrollProgress } from './scroll-progress.js';
    SETTINGS — tweak the scene from here
    ------------------------------------------------------------ */
 const CONFIG = {
-    // Sphere
-    sphereRadius: 1,            // size of the sphere (in 3D units)
-    sphereSegments: 64,         // smoothness: more = rounder but heavier
-
-    // Contour lines on the sphere (see contour-texture.js)
-    contourLineCount: 5,        // number of lines
-    contourLineWidth: 22,       // thickness (the texture is 2048×1024 px)
-    contourWaviness: 45,        // how much the lines wave up and down (px)
-    contourBaseColor: '#5a5a5a',// sphere between the lines: darker → more empty squares
-    contourLineColor: '#ffffff',// lines: brighter → almost no empty squares
+    // Planet (see planet.js)
+    sphereRadius: 1.25,            // size of the planet (in 3D units)
+    planetSegments: 192,        // smoothness of the relief: more = finer but heavier
+    planetSeed: 7,              // picks the continents: try other whole numbers!
+    reliefHeight: 0.12,         // height of the highest land (share of the radius)
+    terraceStrength: 0.85,      // 0 = smooth slopes, 1 = sharp steps at each contour line (layered model)
+    hillshade: 0.1,             // relief shading drawn on the map (light side / dark side of slopes), 0 = none
+    continentSize: 0.9,         // bigger = fewer, larger continents
+    seaLevel: 0.5,              // share of the surface under water (0 → 1)
+    landRise: 4,                // how fast land rises inland (higher = steeper, more lines)
+    coastHeight: 0.25,          // cliff between oceans and continents (0 = land starts at sea level)
+    hilliness: 0.6,             // 0 = flat plateaus, 1 = very hilly land
+    contourCount: 5,            // contour lines from the coast to the highest point
+    contourWidth: 3,            // thickness of the lines (pixels of the 1024×512 texture)
+    // Colors by altitude (darker → more empty squares, lighter → fewer)
+    oceanColor: '#2a2a2a',      // oceans: dark, so the continents stand out
+    lowLandColor: '#4a4a4a',    // land at the coast...
+    highLandColor: '#a8a8a8',   // ...getting lighter up to the peaks
+    contourColor: '#e8e8e8',    // lines: bright → almost no empty squares
 
     // Camera
     cameraDistance: 4,          // further away = smaller sphere on screen
@@ -30,8 +39,8 @@ const CONFIG = {
     // Lights
     keyLightColor: 0xffffff,
     keyLightIntensity: 2.5,
-    keyLightPosition: [2, 2, 3], // x (right), y (up), z (towards the viewer)
-    ambientIntensity: 0.08,      // faint light everywhere, so the dark side isn't pure black
+    keyLightPosition: [3, 2, 1.5], // x (right), y (up), z (towards the viewer): from the side → relief casts shading
+    ambientIntensity: 0.06,      // faint light everywhere, so the dark side isn't pure black
 
     // Mouse (desktop only)
     mouseLightRange: 4,          // how far the light moves with the cursor (3D units)
@@ -87,22 +96,31 @@ export function initScene(canvas, { clearingElement } = {}) {
     const camera = new THREE.PerspectiveCamera(CONFIG.cameraFov, 1, 0.1, 100);
     camera.position.z = CONFIG.cameraDistance;
 
-    // The sphere = a shape (geometry) + a surface look (material)
-    const geometry = new THREE.SphereGeometry(
-        CONFIG.sphereRadius,
-        CONFIG.sphereSegments,
-        CONFIG.sphereSegments
-    );
-    // MeshStandardMaterial reacts realistically to lights.
-    // "map" = image wrapped around the sphere (here: the contour lines).
+    // The planet = a shape with relief (geometry) + a "world map" with
+    // contour lines (texture), both built from the same altitudes (planet.js)
+    const { geometry, texture } = createPlanet({
+        radius: CONFIG.sphereRadius,
+        segments: CONFIG.planetSegments,
+        seed: CONFIG.planetSeed,
+        reliefHeight: CONFIG.reliefHeight,
+        terraceStrength: CONFIG.terraceStrength,
+        hillshade: CONFIG.hillshade,
+        continentSize: CONFIG.continentSize,
+        seaLevel: CONFIG.seaLevel,
+        landRise: CONFIG.landRise,
+        coastHeight: CONFIG.coastHeight,
+        hilliness: CONFIG.hilliness,
+        contourCount: CONFIG.contourCount,
+        contourWidth: CONFIG.contourWidth,
+        oceanColor: CONFIG.oceanColor,
+        lowLandColor: CONFIG.lowLandColor,
+        highLandColor: CONFIG.highLandColor,
+        lineColor: CONFIG.contourColor,
+    });
+    // MeshStandardMaterial reacts realistically to lights (the relief casts soft shading).
+    // "map" = image wrapped around the sphere (here: oceans, land and contour lines).
     const material = new THREE.MeshStandardMaterial({
-        map: createContourTexture({
-            lineCount: CONFIG.contourLineCount,
-            lineWidth: CONFIG.contourLineWidth,
-            waviness: CONFIG.contourWaviness,
-            baseColor: CONFIG.contourBaseColor,
-            lineColor: CONFIG.contourLineColor,
-        }),
+        map: texture,
         roughness: 0.9, // matte, no shiny reflections
     });
     const sphere = new THREE.Mesh(geometry, material);

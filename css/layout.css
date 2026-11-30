@@ -148,6 +148,49 @@
 }
 
 /* ------------------------------------------------------------
+   MAP FRAME — thin "L" marks in the 4 corners of the screen,
+   like the corner marks of a printed map
+   ------------------------------------------------------------ */
+.frame-mark {
+    --mark-size: 12px;
+    --mark-inset: 8px;           /* distance from the screen's edges */
+    position: fixed;
+    z-index: var(--z-nav);
+    width: var(--mark-size);
+    height: var(--mark-size);
+    border: 0 solid var(--fg-muted);
+    opacity: 0.5;
+    pointer-events: none;
+}
+.frame-mark--tl { top: var(--mark-inset);    left: var(--mark-inset);  border-top-width: 1px;    border-left-width: 1px; }
+.frame-mark--tr { top: var(--mark-inset);    right: var(--mark-inset); border-top-width: 1px;    border-right-width: 1px; }
+.frame-mark--bl { bottom: var(--mark-inset); left: var(--mark-inset);  border-bottom-width: 1px; border-left-width: 1px; }
+.frame-mark--br { bottom: var(--mark-inset); right: var(--mark-inset); border-bottom-width: 1px; border-right-width: 1px; }
+
+/* ------------------------------------------------------------
+   CURSOR COORDINATES — bottom-left readout (js/ui/cursor-coords.js)
+   ------------------------------------------------------------ */
+.cursor-coords {
+    position: fixed;
+    left: var(--space-4);
+    bottom: var(--space-4);
+    z-index: var(--z-nav);
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    color: var(--fg-muted);
+    font-variant-numeric: tabular-nums; /* digits of equal width: the text never jiggles */
+    pointer-events: none;
+    opacity: 0;                         /* shown once the mouse is over the page */
+    transition: opacity var(--transition-base);
+}
+.cursor-coords.is-visible { opacity: 1; }
+
+/* No mouse (touch screens): no readout */
+@media (hover: none) {
+    .cursor-coords { display: none; }
+}
+
+/* ------------------------------------------------------------
    BACK TO TOP — discreet arrow bottom-right, appears once the hero
    is scrolled past (js/ui/back-to-top.js)
    ------------------------------------------------------------ */

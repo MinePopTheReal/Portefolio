@@ -443,3 +443,28 @@
 - Le fichier Clash Display n'avait jamais été commité → rien à nettoyer dans l'historique git.
 - Audit des licences du projet : Three.js (MIT), icônes Radix (MIT), JetBrains Mono (OFL), Epilogue (OFL) → tout est publiable, chaque licence est à côté de ses fichiers.
 - Fichiers : `assets/fonts/epilogue/` (nouveau), `assets/fonts/clash-display/` (supprimé), `css/fonts.css`, `css/base.css`, `css/sections/hero.css`, `index.html`, `js/hero/name-weight.js`, `CLAUDE.md`.
+
+## 2026-11-30 — Logo « TM » et planète topographique
+
+- **Logo** : monogramme « TM » dans un losange (`assets/icons/logo.svg`), lettres dessinées en traits (pas de police nécessaire), T blanc et M jaune. Tout le logo tourne d'un quart de tour au survol (choix : lettres couchées pendant le survol).
+- **Planète** (remplace la sphère aux 5 lignes ondulées) : `js/hero/planet.js` calcule une **altitude** pour chaque point avec un bruit 3D doux (graine `planetSeed`) → océans plats, continents qui montent progressivement depuis la côte, collines. Cette altitude sert deux fois : **relief** (la surface est poussée vers l'extérieur, 5 % du rayon max, « pas trop ») et **courbes de niveau** sur la texture (épaisseur constante, corrigée près des pôles où la carte dépliée est étirée).
+- Premier essai : les courbes s'entassaient sur les côtes (terre qui montait à pic) → montée progressive (`landRise`).
+- Génération ≈ 0,3 s au chargement (navigateur de test sans carte graphique).
+- `js/hero/contour-texture.js` supprimé (remplacé). Fichiers : `js/hero/planet.js` (nouveau), `js/hero/scene.js`, `assets/icons/logo.svg`, `CLAUDE.md`.
+
+## 2026-11-30 — Relief accentué et nouveau logo
+
+- **Planète** : on ne voyait pas les hauteurs (« une boule avec des changements de couleur »). La trame en carrés de 4 px lisse les nuances d'éclairage d'un relief doux. Trois ajouts dans `js/hero/planet.js` :
+  - **terrasses** : le relief monte en marches, une petite falaise à chaque courbe de niveau (comme une maquette en couches découpées) ;
+  - **couleurs selon l'altitude** : océans sombres, terres de plus en plus claires vers les sommets ;
+  - **ombrage (hillshade)** dessiné sur la carte, lumière venant du nord-ouest comme sur les cartes imprimées : chaque falaise a un côté clair et un côté sombre.
+  Plus : relief 5 % → 12 % du rayon, lumière principale plus de côté, lignes un peu plus fines. Réglages dans le `CONFIG` de `js/hero/scene.js` (`terraceStrength`, `hillshade`, `oceanColor`, `lowLandColor`, `highLandColor`…).
+- **Logo** : 4 pistes comparées sur une planche (ligature, trame, courbes, viseur). Choix : **viseur** — ligature « TM » (la barre du T coiffe le M, sa jambe descend au milieu) entourée de 4 chevrons jaunes aux sommets d'un losange, comme le viseur des Projets.
+- **Falaise côtière** : les continents semblaient au niveau des océans → la terre démarre maintenant une marche au-dessus de la mer (`coastHeight: 0.25` dans le `CONFIG` de `scene.js`, transition très courte dans `createAltitude()` de `planet.js`). Réversible : `coastHeight: 0` = version précédente.
+
+## 2026-11-30 — Décors cartographiques : repères de cadrage et coordonnées du curseur
+
+- **Repères de cadrage** : 4 petits « L » gris aux coins de l'écran (fixes sur toute la page), comme les coins d'une carte imprimée.
+- **Coordonnées du curseur** en bas à gauche : `X 0412 · Y 1840` (X depuis le bord gauche de la fenêtre, Y depuis le haut de la PAGE → change aussi au scroll). Souris uniquement (masqué sur écrans tactiles via `@media (hover: none)`), chiffres à largeur fixe.
+- Note de test : le navigateur de test sans souris se déclare `hover: none` → affichage forcé pour vérifier.
+- Fichiers : `js/ui/cursor-coords.js` (nouveau), `index.html`, `css/layout.css`, `js/main.js`, `CLAUDE.md`.

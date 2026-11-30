@@ -1,7 +1,9 @@
-<!-- PLACEHOLDER LOGO: replace this file with your own logo (keep the name logo.svg,
-     or change the path in index.html). Map-marker style: nested diamonds, yellow center. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
-    <rect x="6.5" y="6.5" width="19" height="19" transform="rotate(45 16 16)" stroke="#f5f5f5" stroke-width="1.5"/>
-    <rect x="11" y="11" width="10" height="10" transform="rotate(45 16 16)" stroke="#888888" stroke-width="1"/>
-    <rect x="14" y="14" width="4" height="4" transform="rotate(45 16 16)" fill="#ffd700"/>
+<!-- Site logo: "TM" ligature (the T's bar caps the M, its stem runs down the
+     middle of the M) inside 4 yellow chevrons placed at the corners of a
+     diamond, like the Projects viewfinder. Drawn as lines (no font needed). -->
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none" stroke-linecap="square">
+    <!-- Viewfinder chevrons: top, right, bottom, left corners of the diamond -->
+    <path d="M12 6 L16 2 L20 6 M26 12 L30 16 L26 20 M20 26 L16 30 L12 26 M6 20 L2 16 L6 12" stroke="#ffd700" stroke-width="1.5"/>
+    <!-- TM ligature: T bar, T stem, M legs, M diagonals -->
+    <path d="M10 11.5 H22 M16 11.5 V20.5 M10 11.5 V20.5 M22 11.5 V20.5 M10 11.5 L16 16.5 L22 11.5" stroke="#f5f5f5" stroke-width="1.75"/>
 </svg>

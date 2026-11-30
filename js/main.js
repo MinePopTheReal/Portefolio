@@ -12,6 +12,7 @@ import { initDotGrid } from './hero/dot-grid.js';
 import { initNameWeight } from './hero/name-weight.js';
 import { initNav } from './ui/nav.js';
 import { initBackToTop } from './ui/back-to-top.js';
+import { initCursorCoords } from './ui/cursor-coords.js';
 
 /**
  * Starts the 3D background. Wrapped in try/catch: if the browser can't do
@@ -42,6 +43,8 @@ async function init() {
     if (nav) initNav(nav);
     const backToTop = document.getElementById('back-to-top');
     if (backToTop) initBackToTop(backToTop);
+    const cursorCoords = document.getElementById('cursor-coords');
+    if (cursorCoords) initCursorCoords(cursorCoords);
 
     // Weight wave on the name (letters get bolder near the mouse)
     const heroTitle = document.getElementById('hero-title');

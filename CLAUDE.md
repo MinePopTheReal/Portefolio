@@ -13,6 +13,7 @@ css/
   base.css            design tokens (CSS variables in :root), reset, utilities, shared components
                       (incl. .section-bar: the "0N · SECTION ── 01/04 ── info" top bar)
   layout.css          site header (logo + numbered nav + mobile menu), back-to-top arrow,
+                      map frame corner marks, cursor coordinates readout,
                       section spacing, contact, footer
   sections/*.css      one file per section (hero, career, projects)
 js/
@@ -25,11 +26,13 @@ js/
   sections/project-fog.js  projects "crumble" into the background near the screen edges (Canvas 2D, own CONFIG)
   ui/nav.js           numbered nav: current section highlighted, label scramble on hover, mobile full-screen menu
   ui/back-to-top.js   shows the bottom-right arrow once the hero is scrolled past
+  ui/cursor-coords.js bottom-left mouse readout "X 0412 · Y 1840" (Y from the top of the page; mouse only)
   effects/scramble.js scrambleText / garbleText: reusable "decoding" text effect
   effects/dither.js   drawDithered(canvas, brightness, ...): Bayer dithering on a 2D canvas (same look as the sphere)
   hero/scene.js       3D scene (Three.js), settings in its CONFIG object
   hero/dither-pass.js converts the rendered 3D scene into a grid of dithered squares (shader)
-  hero/contour-texture.js  wavy topographic lines drawn on the sphere's texture
+  hero/planet.js      planet: soft continents (3D noise, seeded) raised as relief + real contour lines
+                      on its texture, both from the same altitude function (settings in scene.js CONFIG)
   hero/dot-grid.js    hero background dot grid pushed by a shield around the cursor (Canvas 2D, own CONFIG)
   hero/pointer.js     shared mouse position (mouse only, ignored on touch screens)
   hero/name-weight.js  "weight wave" on the name: letters near the mouse get bolder (variable font, own CONFIG)
@@ -38,7 +41,7 @@ data/
   career.json         { type: "education"|"experience", title, organization, period, coordinates, description }
                       (displayed in the file's order: oldest first; coordinates e.g. "N 45°45′ E 4°50′")
   projects.json       { id, title, description, image (path or null), tags[], githubUrl, year }
-assets/images, assets/icons (logo.svg = PLACEHOLDER logo; Radix icons are inline SVG in index.html, MIT license file here)
+assets/images, assets/icons (logo.svg = "TM" ligature inside 4 yellow viewfinder chevrons; Radix icons are inline SVG in index.html, MIT license file here)
 assets/fonts/        local font files (woff2) + their licenses (all OFL)
 vendor/three/         local copy of Three.js 0.187.0 (loaded via the import map in index.html)
 JOURNAL.md            development log (see workflow below)
@@ -79,8 +82,11 @@ References for the general tone: Christen Dijoux's portfolio
 These are the big pieces I want to head towards. Don't start any of them
 without me asking; each one must go through the clarification step first.
 
-1. **3D dithered scene (Three.js)** — done (fine-tuning possible). A sphere with 5 wavy,
-   static contour lines, easy to swap for another shape. The scene is
+1. **3D dithered scene (Three.js)** — done (fine-tuning possible). A planet with soft
+   continents and real contour lines following the altitude, like a 3D
+   topographic map: terraced relief (a small cliff at each contour level,
+   like a layered model), colors by altitude and hillshade on the map so the
+   height reads through the dithering (seed in CONFIG picks the continents). The scene is
    rendered by Three.js, then a shader turns its brightness into a grid of
    dithered squares. Done: hero background dot grid (24px, fades out
    towards the bottom, scrolls with the hero) pushed by a shield around the
@@ -121,7 +127,7 @@ without me asking; each one must go through the clarification step first.
    Hero text readability: a "clearing" in the sphere's dither behind the
    text (squares removed on desktop, only darkened on mobile).
    Icons: started (Radix menu / close / arrow-up for the header and the
-   back-to-top arrow). Placeholder logo top-left.
+   back-to-top arrow). Logo top-left: "TM" ligature in yellow viewfinder chevrons (diamond), turns a quarter on hover.
 4. **Admin page — postponed.** The site is static; a real login needs a
    backend. For now projects are added by editing `data/projects.json`.
 
