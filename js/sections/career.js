@@ -10,8 +10,11 @@
    - A reached step appears with a scramble effect; the top bar shows
      the current step number and its GPS coordinates.
    - Descriptions open on hover (desktop) or on click / tap.
+   - Texts can be bilingual in the JSON ({ "fr": "…", "en": "…" }):
+     they are updated in place when the language changes.
    ============================================================ */
-import { scrambleText } from '../effects/scramble.js';
+import { scrambleText, setText } from '../effects/scramble.js';
+import { t, pick, onLanguageChange } from '../i18n.js';
 
 /* ------------------------------------------------------------
    SETTINGS
@@ -21,12 +24,6 @@ const CONFIG = {
     endPause: 0.6,        // extra scroll after the last step, to read before moving on
     startAt: 0.25,        // the first step appears when the section's top reaches this
                           // share of the screen height (0 = top edge)
-};
-
-// Label shown for each "type" value of the JSON
-const TYPE_LABELS = {
-    education: 'Formation',
-    experience: 'Expérience',
 };
 
 /**
@@ -46,25 +43,29 @@ function twoDigits(value) {
  */
 function createStep(item, index) {
     const detailsId = `career-details-${index}`;
-    const typeLabel = TYPE_LABELS[item.type] ?? '';
+    // Label of the "type" value ("education" → "Formation"), from the dictionaries
+    const typeLabel = item.type ? t(`career.types.${item.type}`) : '';
+    const period = pick(item.period);
+    const title = pick(item.title);
 
-    // data-text = the final text, used by the scramble effect when the step appears
+    // data-text = the final text, used by the scramble effect when the step appears.
+    // data-field = which JSON field the element shows (used to translate it later).
     return `
         <li class="career-step">
             <span class="career-step__marker" aria-hidden="true"></span>
             <button class="career-step__header" type="button" aria-expanded="false" aria-controls="${detailsId}">
                 <span class="career-step__meta">
                     <span class="career-step__number">${twoDigits(index + 1)}</span>
-                    <span class="career-step__period" data-text="${item.period}">${item.period}</span>
+                    <span class="career-step__period" data-field="period" data-text="${period}">${period}</span>
                     <span class="career-step__toggle" aria-hidden="true">+</span>
                 </span>
-                <span class="career-step__title" data-text="${item.title}">${item.title}</span>
-                <span class="career-step__organization">${item.organization}</span>
+                <span class="career-step__title" data-field="title" data-text="${title}">${title}</span>
+                <span class="career-step__organization" data-field="organization">${pick(item.organization)}</span>
             </button>
             <div class="career-step__details" id="${detailsId}">
                 <div class="career-step__details-inner">
                     <p class="career-step__type">${typeLabel}</p>
-                    <p class="career-step__description">${item.description}</p>
+                    <p class="career-step__description" data-field="description">${pick(item.description)}</p>
                 </div>
             </div>
         </li>
@@ -183,6 +184,24 @@ export function initCareer(items) {
         list.style.transform = `translateY(${-shift}px)`;
         line.style.transform = `translateY(${-shift}px)`;
     }
+
+    /* ---------- Language change: translate the steps in place ---------- */
+    onLanguageChange(() => {
+        steps.forEach((step, i) => {
+            const item = items[i];
+            step.querySelectorAll('[data-field]').forEach((element) => {
+                const text = pick(item[element.dataset.field]);
+                if (element.dataset.text !== undefined) element.dataset.text = text;
+                // Visible short texts decode, the rest changes directly
+                const isShort = element.dataset.text !== undefined;
+                if (isShort && step.classList.contains('is-reached')) scrambleText(element, text, { duration: 500 });
+                else setText(element, text);
+            });
+            const type = step.querySelector('.career-step__type');
+            setText(type, item.type ? t(`career.types.${item.type}`) : '');
+        });
+        scheduleUpdate(); // longer / shorter texts move the markers
+    });
 
     // Recalculate on scroll (once per frame at most) and when sizes change
     let isScheduled = false;

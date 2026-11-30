@@ -1,46 +1,101 @@
 [
     {
         "id": "log-analyzer",
-        "title": "Analyseur de logs distribués",
-        "description": "Outil CLI en Go pour agréger, filtrer et visualiser des logs multi-sources en temps réel. Pipeline Kafka → Elasticsearch → Dashboard custom.",
+        "title": {
+            "fr": "Analyseur de logs distribués",
+            "en": "Distributed log analyzer"
+        },
+        "description": {
+            "fr": "Outil CLI en Go pour agréger, filtrer et visualiser des logs multi-sources en temps réel. Pipeline Kafka → Elasticsearch → Dashboard custom.",
+            "en": "Go CLI tool to aggregate, filter and visualize multi-source logs in real time. Kafka → Elasticsearch → custom dashboard pipeline."
+        },
         "image": null,
-        "tags": ["Go", "Kafka", "Elasticsearch", "CLI"],
+        "tags": [
+            "Go",
+            "Kafka",
+            "Elasticsearch",
+            "CLI"
+        ],
         "githubUrl": "https://github.com/tonuser/log-analyzer",
         "year": 2024
     },
     {
         "id": "terrain-gen",
-        "title": "Générateur de paysages procéduraux",
-        "description": "Moteur de terrain en Rust + WebGPU (via wgpu). Génération par bruit de Perlin, érosion hydraulique, biomes. Export OBJ/GLTF pour Blender/Unity.",
+        "title": {
+            "fr": "Générateur de paysages procéduraux",
+            "en": "Procedural landscape generator"
+        },
+        "description": {
+            "fr": "Moteur de terrain en Rust + WebGPU (via wgpu). Génération par bruit de Perlin, érosion hydraulique, biomes. Export OBJ/GLTF pour Blender/Unity.",
+            "en": "Terrain engine in Rust + WebGPU (via wgpu). Perlin noise generation, hydraulic erosion, biomes. OBJ/GLTF export for Blender/Unity."
+        },
         "image": null,
-        "tags": ["Rust", "WebGPU", "ProcGen", "WASM"],
+        "tags": [
+            "Rust",
+            "WebGPU",
+            "ProcGen",
+            "WASM"
+        ],
         "githubUrl": "https://github.com/tonuser/terrain-gen",
         "year": 2023
     },
     {
         "id": "mod-bot",
-        "title": "Bot Discord modération ML",
-        "description": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+        "title": {
+            "fr": "Bot Discord modération ML",
+            "en": "ML moderation Discord bot"
+        },
+        "description": {
+            "fr": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+            "en": "Self-hosted bot (Python, discord.py) with toxicity classification using transformers (fine-tuned DistilBERT). React + SQLite admin dashboard."
+        },
         "image": null,
-        "tags": ["Python", "PyTorch", "Discord.py", "React"],
+        "tags": [
+            "Python",
+            "PyTorch",
+            "Discord.py",
+            "React"
+        ],
         "githubUrl": "https://github.com/tonuser/mod-bot",
         "year": 2023
     },
     {
         "id": "mod-bot1",
-        "title": "Bot Discord modération ML",
-        "description": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+        "title": {
+            "fr": "Bot Discord modération ML",
+            "en": "ML moderation Discord bot"
+        },
+        "description": {
+            "fr": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+            "en": "Self-hosted bot (Python, discord.py) with toxicity classification using transformers (fine-tuned DistilBERT). React + SQLite admin dashboard."
+        },
         "image": null,
-        "tags": ["Python", "PyTorch", "Discord.py", "React"],
+        "tags": [
+            "Python",
+            "PyTorch",
+            "Discord.py",
+            "React"
+        ],
         "githubUrl": "https://github.com/tonuser/mod-bot",
         "year": 2023
     },
     {
         "id": "mod-bot2",
-        "title": "Bot Discord modération ML",
-        "description": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+        "title": {
+            "fr": "Bot Discord modération ML",
+            "en": "ML moderation Discord bot"
+        },
+        "description": {
+            "fr": "Bot auto-hébergé (Python, discord.py) avec classification de toxicité via transformers (DistilBERT fine-tuné). Dashboard admin React + SQLite.",
+            "en": "Self-hosted bot (Python, discord.py) with toxicity classification using transformers (fine-tuned DistilBERT). React + SQLite admin dashboard."
+        },
         "image": null,
-        "tags": ["Python", "PyTorch", "Discord.py", "React"],
+        "tags": [
+            "Python",
+            "PyTorch",
+            "Discord.py",
+            "React"
+        ],
         "githubUrl": "https://github.com/tonuser/mod-bot",
         "year": 2023
     }

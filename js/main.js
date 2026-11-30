@@ -14,6 +14,8 @@ import { initNav } from './ui/nav.js';
 import { initBackToTop } from './ui/back-to-top.js';
 import { initCursorCoords } from './ui/cursor-coords.js';
 import { initContact } from './sections/contact.js';
+import { initI18n } from './i18n.js';
+import { initLangSwitch } from './ui/lang-switch.js';
 
 /**
  * Starts the 3D background. Wrapped in try/catch: if the browser can't do
@@ -48,15 +50,19 @@ async function init() {
     if (cursorCoords) initCursorCoords(cursorCoords);
     const copyButton = document.getElementById('contact-copy');
     if (copyButton) initContact(copyButton);
+    const langSwitch = document.querySelector('.lang-switch');
+    if (langSwitch) initLangSwitch(langSwitch);
 
     // Weight wave on the name (letters get bolder near the mouse)
     const heroTitle = document.getElementById('hero-title');
     if (heroTitle) initNameWeight(heroTitle);
 
-    // Load both files at the same time (faster than one after the other)
+    // Load the data files and the translations at the same time (faster than one
+    // after the other). The sections are built once the language is known.
     const [career, projects] = await Promise.all([
         loadData('career.json'),
         loadData('projects.json'),
+        initI18n(),
     ]);
 
     initCareer(career);

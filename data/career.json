@@ -1,34 +1,67 @@
 [
     {
         "type": "education",
-        "title": "Licence Informatique",
+        "title": {
+            "fr": "Licence Informatique",
+            "en": "Bachelor's in Computer Science"
+        },
         "organization": "Sorbonne Université",
         "period": "2019 — 2022",
         "coordinates": "N 48°50′ E 2°21′",
-        "description": "Algorithmique, systèmes, bases de données, programmation fonctionnelle. Projet de fin d'études : compilateur mini-langage."
+        "description": {
+            "fr": "Algorithmique, systèmes, bases de données, programmation fonctionnelle. Projet de fin d'études : compilateur mini-langage.",
+            "en": "Algorithms, systems, databases, functional programming. Final project: a compiler for a small language."
+        }
     },
     {
         "type": "experience",
-        "title": "Développeur Junior (Alternance)",
-        "organization": "Agence Web — Nantes",
-        "period": "2021 — 2022 (12 mois)",
+        "title": {
+            "fr": "Développeur Junior (Alternance)",
+            "en": "Junior Developer (Work-study)"
+        },
+        "organization": {
+            "fr": "Agence Web — Nantes",
+            "en": "Web agency — Nantes"
+        },
+        "period": {
+            "fr": "2021 — 2022 (12 mois)",
+            "en": "2021 — 2022 (12 months)"
+        },
         "coordinates": "N 47°13′ W 1°33′",
-        "description": "Sites vitrines & e-commerce (WordPress, Shopify). Accessibilité RGAA, performance, relation client."
+        "description": {
+            "fr": "Sites vitrines & e-commerce (WordPress, Shopify). Accessibilité RGAA, performance, relation client.",
+            "en": "Showcase and e-commerce websites (WordPress, Shopify). Accessibility (RGAA), performance, client relations."
+        }
     },
     {
         "type": "education",
-        "title": "Master Informatique — Spécialité IA",
+        "title": {
+            "fr": "Master Informatique — Spécialité IA",
+            "en": "Master's in Computer Science — AI"
+        },
         "organization": "Université Paris-Saclay",
         "period": "2022 — 2024",
         "coordinates": "N 48°42′ E 2°10′",
-        "description": "Apprentissage automatique, vision par ordinateur, NLP. Mémoire sur l'optimisation de modèles légers pour l'embarqué."
+        "description": {
+            "fr": "Apprentissage automatique, vision par ordinateur, NLP. Mémoire sur l'optimisation de modèles légers pour l'embarqué.",
+            "en": "Machine learning, computer vision, NLP. Thesis on optimizing lightweight models for embedded systems."
+        }
     },
     {
         "type": "experience",
-        "title": "Développeur Full Stack (Stage)",
+        "title": {
+            "fr": "Développeur Full Stack (Stage)",
+            "en": "Full Stack Developer (Internship)"
+        },
         "organization": "Startup EdTech — Lyon",
-        "period": "2023 — 2024 (6 mois)",
+        "period": {
+            "fr": "2023 — 2024 (6 mois)",
+            "en": "2023 — 2024 (6 months)"
+        },
         "coordinates": "N 45°45′ E 4°50′",
-        "description": "React/Node.js, architecture micro-services, CI/CD GitLab. Refonte de l'API publique (+40% perfs)."
+        "description": {
+            "fr": "React/Node.js, architecture micro-services, CI/CD GitLab. Refonte de l'API publique (+40% perfs).",
+            "en": "React/Node.js, microservices architecture, GitLab CI/CD. Rebuilt the public API (+40% performance)."
+        }
     }
 ]

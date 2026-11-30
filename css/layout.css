@@ -92,6 +92,30 @@
 .nav-link.is-active .nav-link__number { color: var(--accent); }
 .nav-link.is-active::before { transform: rotate(45deg) scale(1); }
 
+/* Language switcher "FR / EN" at the end of the nav (js/ui/lang-switch.js) */
+.lang-switch {
+    display: flex;
+    align-items: baseline;
+    gap: var(--space-1);
+    margin-left: var(--space-2);      /* a bit apart from the section links */
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    color: var(--border);             /* the "/" separator */
+}
+.lang-switch__option {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--fg-muted);
+    font: inherit;
+    letter-spacing: inherit;
+    cursor: pointer;
+    transition: color var(--transition-fast);
+}
+.lang-switch__option:hover,
+.lang-switch__option:focus-visible { color: var(--fg); }
+.lang-switch__option.is-active { color: var(--accent); cursor: default; }
+
 /* "Menu" button: only on mobile */
 .nav-toggle {
     display: none;
@@ -144,6 +168,12 @@
     .nav-link__number {
         font-family: var(--font-mono);
         font-size: var(--fs-xs);
+    }
+    /* In the full-screen menu: under the links, a bit bigger to tap easily */
+    .lang-switch {
+        margin: var(--space-4) 0 0;
+        font-size: var(--fs-sm);
+        gap: var(--space-2);
     }
 }
 

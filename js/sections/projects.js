@@ -11,8 +11,11 @@
    - The current project is centered; its neighbors are dimmed on the sides
      and their titles stay scrambled until they become the current one.
    - Clicking a project opens its GitHub page (if it has one).
+   - Title and description can be bilingual in the JSON
+     ({ "fr": "…", "en": "…" }): updated in place when the language changes.
    ============================================================ */
-import { scrambleText, garbleText } from '../effects/scramble.js';
+import { scrambleText, garbleText, setText } from '../effects/scramble.js';
+import { t, pick, onLanguageChange } from '../i18n.js';
 import { renderProjectVisual } from './project-visual.js';
 import { initFog } from './project-fog.js';
 
@@ -48,6 +51,7 @@ function twoDigits(value) {
  */
 function createProject(project, index) {
     const tags = (project.tags ?? []).join(' / ');
+    const title = pick(project.title);
 
     // The inside of the project: square with the viewfinder corners, then the caption
     const content = `
@@ -66,9 +70,9 @@ function createProject(project, index) {
                 <span>${project.year ?? ''}</span>
             </p>
             <!-- aria-label: screen readers always get the real title, even while it is scrambled -->
-            <h3 class="project__title" data-text="${project.title}" aria-label="${project.title}">${project.title}</h3>
+            <h3 class="project__title" data-text="${title}" aria-label="${title}">${title}</h3>
             <p class="project__tags">${tags}</p>
-            <p class="project__description">${project.description}</p>
+            <p class="project__description">${pick(project.description)}</p>
         </div>
     `;
 
@@ -76,7 +80,7 @@ function createProject(project, index) {
     // rel="noopener" = the opened page can't control this one (security habit).
     const inner = project.githubUrl
         ? `<a class="project__link" href="${project.githubUrl}" target="_blank" rel="noopener"
-              aria-label="${project.title} — voir le code sur GitHub (nouvel onglet)">${content}</a>`
+              aria-label="${title} — ${t('projects.githubLabel')}">${content}</a>`
         : `<div class="project__link">${content}</div>`;
 
     return `<li class="project">${inner}</li>`;
@@ -96,7 +100,7 @@ export function initProjects(projects) {
     if (!section || !track) return;
 
     if (projects.length === 0) {
-        track.innerHTML = '<li class="projects-empty">Aucun projet pour le moment.</li>';
+        track.innerHTML = `<li class="projects-empty" data-i18n="projects.empty">${t('projects.empty')}</li>`;
         return;
     }
 
@@ -230,6 +234,22 @@ export function initProjects(projects) {
         lastTime = performance.now();
         requestAnimationFrame(animate);
     }
+
+    /* ---------- Language change: translate the projects in place ---------- */
+    onLanguageChange(() => {
+        items.forEach((item, i) => {
+            const title = pick(projects[i].title);
+            const titleElement = item.querySelector('.project__title');
+            titleElement.dataset.text = title;
+            titleElement.setAttribute('aria-label', title);
+            // Same rule as when scrolling: readable only on the current project
+            if (i === currentIndex) scrambleText(titleElement, title, { duration: 500 });
+            else garbleText(titleElement, title);
+
+            setText(item.querySelector('.project__description'), pick(projects[i].description));
+            item.querySelector('a.project__link')?.setAttribute('aria-label', `${title} — ${t('projects.githubLabel')}`);
+        });
+    });
 
     /* ---------- Scroll & resize ---------- */
     function onScroll() {

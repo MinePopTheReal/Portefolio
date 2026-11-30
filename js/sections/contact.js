@@ -4,6 +4,7 @@
    "Copié !" for a moment with the decoding effect.
    ============================================================ */
 import { scrambleText } from '../effects/scramble.js';
+import { t } from '../i18n.js';
 
 const CONFIG = {
     doneDuration: 2000, // how long "Copié !" stays (ms)
@@ -27,13 +28,13 @@ export function initContact(button) {
         }
 
         button.classList.add('is-done');
-        scrambleText(label, 'Copié\u00a0!', { duration: 400 }); // \u00a0 = non-breaking space
+        scrambleText(label, t('contact.copied'), { duration: 400 });
 
         // Back to "Copier" after a moment (a new click restarts the timer)
         clearTimeout(resetTimer);
         resetTimer = setTimeout(() => {
             button.classList.remove('is-done');
-            scrambleText(label, label.dataset.text, { duration: 400 });
+            scrambleText(label, label.dataset.text, { duration: 400 }); // "Copier" in the current language
         }, CONFIG.doneDuration);
     });
 }

@@ -1,0 +1,44 @@
+{
+    "meta": {
+        "title": "Mon Portfolio",
+        "description": "Portfolio personnel — parcours et projets"
+    },
+    "header": {
+        "logo": "Retour en haut de la page",
+        "nav": "Navigation principale",
+        "menu": "Menu"
+    },
+    "nav": {
+        "hero": "Accueil",
+        "career": "Parcours",
+        "projects": "Projets",
+        "contact": "Contact"
+    },
+    "hero": {
+        "role": "Développeur"
+    },
+    "backToTop": "Remonter en haut de la page",
+    "career": {
+        "title": "02 · Parcours",
+        "types": {
+            "education": "Formation",
+            "experience": "Expérience"
+        }
+    },
+    "projects": {
+        "title": "03 · Projets",
+        "empty": "Aucun projet pour le moment.",
+        "githubLabel": "voir le code sur GitHub (nouvel onglet)"
+    },
+    "contact": {
+        "title": "Envie d'échanger ?",
+        "destination": "Destination",
+        "copy": "Copier",
+        "copied": "Copié !"
+    },
+    "footer": {
+        "handmade": "Fait main",
+        "scale": "Éch. 1:1",
+        "credits": "Polices : JetBrains Mono, Epilogue (OFL) · 3D : Three.js (MIT) · Icônes : Radix Icons (MIT)"
+    }
+}

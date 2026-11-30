@@ -19,6 +19,9 @@ css/
 js/
   main.js             entry point (<script type="module">), wires everything
   data.js             loadData(fileName): fetches a JSON file from data/
+  i18n.js             FR/EN on one page: [data-i18n="key"] / [data-i18n-aria] texts from data/i18n/*.json,
+                      t(key), pick(field) for bilingual data, onLanguageChange(); language = saved choice
+                      or browser language, switch without reload (short texts scramble)
   sections/career.js  Career "map itinerary" pinned while scrolling (initCareer, own CONFIG)
   sections/projects.js Projects square carousel pinned while scrolling (initProjects, own CONFIG)
   sections/contact.js  "Copier" button next to the e-mail (clipboard + scramble "Copié !")
@@ -26,6 +29,7 @@ js/
                       or generated topographic map (seeded by the project's id) when image is null
   sections/project-fog.js  projects "crumble" into the background near the screen edges (Canvas 2D, own CONFIG)
   ui/nav.js           numbered nav: current section highlighted, label scramble on hover, mobile full-screen menu
+  ui/lang-switch.js   "FR / EN" buttons at the end of the nav (in the full-screen menu on mobile)
   ui/back-to-top.js   shows the bottom-right arrow once the hero is scrolled past
   ui/cursor-coords.js bottom-left mouse readout "X 0412 · Y 1840" (Y from the top of the page; mouse only)
   effects/scramble.js scrambleText / garbleText: reusable "decoding" text effect
@@ -42,6 +46,9 @@ data/
   career.json         { type: "education"|"experience", title, organization, period, coordinates, description }
                       (displayed in the file's order: oldest first; coordinates e.g. "N 45°45′ E 4°50′")
   projects.json       { id, title, description, image (path or null), tags[], githubUrl, year }
+  i18n/fr.json, en.json  dictionaries of the interface texts (same keys in both files)
+                      Any text field of career/projects may be a plain string (same in every
+                      language) or { "fr": "…", "en": "…" } (French used if a language is missing)
 assets/images, assets/icons (logo.svg = "TM" ligature inside 4 yellow viewfinder chevrons; Radix icons are inline SVG in index.html, MIT license file here)
 assets/fonts/        local font files (woff2) + their licenses (all OFL)
 vendor/three/         local copy of Three.js 0.187.0 (loaded via the import map in index.html)

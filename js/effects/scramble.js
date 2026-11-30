@@ -57,6 +57,17 @@ export function scrambleText(element, finalText, { duration = 600, window = Infi
 }
 
 /**
+ * Sets an element's text directly, stopping any scramble running on it
+ * (otherwise the running animation would overwrite the new text).
+ * @param {HTMLElement} element
+ * @param {string} text
+ */
+export function setText(element, text) {
+    cancelAnimationFrame(runningAnimations.get(element));
+    element.textContent = text;
+}
+
+/**
  * Replaces an element's text with random glyphs of the same shape
  * (same length, spaces kept): the text stays "encoded", unreadable.
  * Stops any scramble animation running on that element.

@@ -1,0 +1,44 @@
+{
+    "meta": {
+        "title": "My Portfolio",
+        "description": "Personal portfolio — career and projects"
+    },
+    "header": {
+        "logo": "Back to the top of the page",
+        "nav": "Main navigation",
+        "menu": "Menu"
+    },
+    "nav": {
+        "hero": "Home",
+        "career": "Career",
+        "projects": "Projects",
+        "contact": "Contact"
+    },
+    "hero": {
+        "role": "Developer"
+    },
+    "backToTop": "Back to the top of the page",
+    "career": {
+        "title": "02 · Career",
+        "types": {
+            "education": "Education",
+            "experience": "Experience"
+        }
+    },
+    "projects": {
+        "title": "03 · Projects",
+        "empty": "No projects yet.",
+        "githubLabel": "view the code on GitHub (new tab)"
+    },
+    "contact": {
+        "title": "Want to talk?",
+        "destination": "Destination",
+        "copy": "Copy",
+        "copied": "Copied!"
+    },
+    "footer": {
+        "handmade": "Handmade",
+        "scale": "Scale 1:1",
+        "credits": "Fonts: JetBrains Mono, Epilogue (OFL) · 3D: Three.js (MIT) · Icons: Radix Icons (MIT)"
+    }
+}

@@ -476,3 +476,13 @@
 - **Pied de page** façon légende de carte : `© 2026 TM ── barre d'échelle ── FAIT MAIN`, puis une ligne de crédits (polices OFL, Three.js MIT, Radix MIT) — bonne pratique de licences pour un dépôt public.
 - Nettoyage : anciens styles inutilisés supprimés (`.section-title`, `.card`, `.tag`, `.link`, `.contact-text`, `.footer-text`).
 - Fichiers : `index.html`, `css/sections/hero.css`, `css/sections/contact.css` (nouveau), `css/layout.css`, `css/base.css`, `js/sections/contact.js` (nouveau), `js/main.js`, `CLAUDE.md`.
+
+## 2026-11-30 — Site bilingue français / anglais
+
+- **Principe** : une seule page (pas de copie `en/index.html` à maintenir en double). Chaque texte de l'interface porte une clé `data-i18n="contact.title"` (ou `data-i18n-aria` pour les textes lus par les lecteurs d'écran) ; les traductions sont dans `data/i18n/fr.json` et `en.json`. Le JS remplace les textes sans recharger la page.
+- **Données** (choix « champs bilingues ») : dans `career.json` / `projects.json`, un texte est soit une simple chaîne (identique dans les deux langues : noms propres, années…), soit `{ "fr": "…", "en": "…" }`. Ajouter un projet reste UN objet à UN endroit ; traduction manquante → le français s'affiche.
+- **Langue au départ** : le choix mémorisé du visiteur, sinon la langue du navigateur (français → FR, autre → EN). L'attribut `lang` de la page suit (prononciation des lecteurs d'écran, référencement).
+- **Sélecteur** `FR / EN` à la fin de la nav (langue active en jaune) ; sur mobile, sous les liens du menu plein écran.
+- **Transition** : les textes courts visibles se décodent (scramble) ; les paragraphes changent directement. Les titres des projets non courants restent brouillés.
+- Fichiers : `js/i18n.js` (nouveau), `js/ui/lang-switch.js` (nouveau), `data/i18n/fr.json` + `en.json` (nouveaux), `data/career.json`, `data/projects.json`, `index.html`, `css/layout.css`, `js/main.js`, `js/ui/nav.js`, `js/sections/career.js`, `js/sections/projects.js`, `js/sections/contact.js`, `js/effects/scramble.js` (nouveau `setText`), `js/data.js`, `CLAUDE.md`.
+- Limite connue : avant que le JS se charge (une fraction de seconde), la page s'affiche en français.

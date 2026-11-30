@@ -6,6 +6,7 @@
    - Mobile: the "Menu" button opens / closes a full-screen list.
    ============================================================ */
 import { scrambleText } from '../effects/scramble.js';
+import { onLanguageChange } from '../i18n.js';
 
 const CONFIG = {
     // A section becomes "current" when its top goes above this share of the screen height
@@ -59,11 +60,18 @@ export function initNav(nav) {
     updateActive();
 
     /* ---------- Hover: label decodes ---------- */
-    links.forEach((link) => {
-        const label = link.querySelector('.nav-link__label');
-        // Number of characters, used by the CSS to give the label a fixed width:
-        // the random symbols can never make it wider and push the other links
-        label.style.setProperty('--chars', label.dataset.text.length);
+    const labels = links.map((link) => link.querySelector('.nav-link__label'));
+    // Number of characters, used by the CSS to give the label a fixed width:
+    // the random symbols can never make it wider and push the other links.
+    // Recomputed when the language changes ("Projets" → "Projects").
+    function setLabelWidths() {
+        labels.forEach((label) => label.style.setProperty('--chars', label.dataset.text.length));
+    }
+    setLabelWidths();
+    onLanguageChange(setLabelWidths);
+
+    links.forEach((link, i) => {
+        const label = labels[i];
         link.addEventListener('pointerenter', (event) => {
             // window: 2 → only 2 scrambled characters sweep over the word (no "flash")
             if (event.pointerType === 'mouse') scrambleText(label, label.dataset.text, { duration: 350, window: 2 });
