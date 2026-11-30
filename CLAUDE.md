@@ -14,13 +14,14 @@ css/
                       (incl. .section-bar: the "0N · SECTION ── 01/04 ── info" top bar)
   layout.css          site header (logo + numbered nav + mobile menu), back-to-top arrow,
                       map frame corner marks, cursor coordinates readout,
-                      section spacing, contact, footer
-  sections/*.css      one file per section (hero, career, projects)
+                      section spacing, footer (map legend: ©, scale bar, credits)
+  sections/*.css      one file per section (hero, career, projects, contact)
 js/
   main.js             entry point (<script type="module">), wires everything
   data.js             loadData(fileName): fetches a JSON file from data/
   sections/career.js  Career "map itinerary" pinned while scrolling (initCareer, own CONFIG)
   sections/projects.js Projects square carousel pinned while scrolling (initProjects, own CONFIG)
+  sections/contact.js  "Copier" button next to the e-mail (clipboard + scramble "Copié !")
   sections/project-visual.js  dithered picture in each project square: image converted on the fly,
                       or generated topographic map (seeded by the project's id) when image is null
   sections/project-fog.js  projects "crumble" into the background near the screen edges (Canvas 2D, own CONFIG)

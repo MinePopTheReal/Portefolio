@@ -468,3 +468,11 @@
 - **Coordonnées du curseur** en bas à gauche : `X 0412 · Y 1840` (X depuis le bord gauche de la fenêtre, Y depuis le haut de la PAGE → change aussi au scroll). Souris uniquement (masqué sur écrans tactiles via `@media (hover: none)`), chiffres à largeur fixe.
 - Note de test : le navigateur de test sans souris se déclare `hover: none` → affichage forcé pour vérifier.
 - Fichiers : `js/ui/cursor-coords.js` (nouveau), `index.html`, `css/layout.css`, `js/main.js`, `CLAUDE.md`.
+
+## 2026-11-30 — Sous-titre, section Contact et pied de page
+
+- **Sous-titre du hero** → étiquette de carte en petites capitales : `DÉVELOPPEUR — LYON, FR — N 45°45′ E 4°50′` (ville et coordonnées PROVISOIRES). Chaque morceau reste entier ; sur mobile, un morceau par ligne sans tirets.
+- **Contact (04)** = « destination » de l'itinéraire : barre `04 · CONTACT ── DESTINATION ── coordonnées`, grande phrase « Envie d'échanger ? » (texte actuel gardé, à la demande), e-mail en grand (soulignement jaune au survol) + bouton **Copier** (presse-papier, puis « Copié ! » décodé pendant 2 s ; si la copie est refusée, ouvre l'appli mail), lien GitHub avec icône. E-mail et adresse GitHub PROVISOIRES dans `index.html`.
+- **Pied de page** façon légende de carte : `© 2026 TM ── barre d'échelle ── FAIT MAIN`, puis une ligne de crédits (polices OFL, Three.js MIT, Radix MIT) — bonne pratique de licences pour un dépôt public.
+- Nettoyage : anciens styles inutilisés supprimés (`.section-title`, `.card`, `.tag`, `.link`, `.contact-text`, `.footer-text`).
+- Fichiers : `index.html`, `css/sections/hero.css`, `css/sections/contact.css` (nouveau), `css/layout.css`, `css/base.css`, `js/sections/contact.js` (nouveau), `js/main.js`, `CLAUDE.md`.

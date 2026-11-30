@@ -1,0 +1,101 @@
+/* ============================================================
+   CONTACT — the "destination" at the end of the itinerary
+   (copy button behavior in js/sections/contact.js)
+   ============================================================ */
+
+.section--contact {
+    display: flex;
+    align-items: center;              /* content vertically centered in the screen */
+}
+.section--contact .section-bar { margin-bottom: var(--space-7); }
+
+/* Big sentence */
+.contact-title {
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 7vw, 5.5rem); /* grows with the screen, between 2.5 and 5.5rem */
+    font-weight: 300;
+    line-height: var(--leading-tight);
+    letter-spacing: -0.02em;
+    margin-bottom: var(--space-5);
+}
+
+/* ------------------------------------------------------------
+   E-MAIL + COPY BUTTON
+   ------------------------------------------------------------ */
+.contact-email {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-4);
+    margin-bottom: var(--space-6);
+}
+.contact-email__link {
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 3.5vw, 2.5rem);
+    font-weight: 500;
+    /* Underline that fills in yellow from the left on hover */
+    background: linear-gradient(var(--accent), var(--accent)) left bottom / 0% 1px no-repeat;
+    padding-bottom: 4px;
+    transition: background-size var(--transition-slow), color var(--transition-fast);
+}
+.contact-email__link:hover,
+.contact-email__link:focus-visible { background-size: 100% 1px; }
+
+.contact-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--fg-muted);
+    font: inherit;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: color var(--transition-fast), border-color var(--transition-fast);
+}
+.contact-copy:hover,
+.contact-copy:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
+    outline: none;
+}
+.contact-copy__icon { width: 15px; height: 15px; }
+/* Copy icon by default, check icon once copied (.is-done set by contact.js) */
+.contact-copy__icon--done { display: none; }
+.contact-copy.is-done { color: var(--accent); border-color: var(--accent); }
+.contact-copy.is-done .contact-copy__icon--copy { display: none; }
+.contact-copy.is-done .contact-copy__icon--done { display: block; }
+/* Fixed width (in characters) so "Copier" → "Copié !" never shifts anything */
+.contact-copy__label {
+    display: inline-block;
+    width: calc(7 * (1ch + 0.1em));   /* 7 characters + their letter-spacing */
+    white-space: nowrap;              /* never on two lines */
+    text-align: left;
+}
+
+/* ------------------------------------------------------------
+   LINKS (GitHub...)
+   ------------------------------------------------------------ */
+.contact-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-4);
+}
+.contact-link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+}
+.contact-link svg { width: 15px; height: 15px; }
+.contact-link:hover,
+.contact-link:focus-visible { color: var(--accent); }
+/* The arrow slides a little towards the top-right on hover */
+.contact-link__arrow { transition: transform var(--transition-base); }
+.contact-link:hover .contact-link__arrow { transform: translate(2px, -2px); }

@@ -1,5 +1,5 @@
 /* ============================================================
-   LAYOUT — page-level pieces: navigation, sections, contact, footer
+   LAYOUT — page-level pieces: header, navigation, frame, sections, footer
    ============================================================ */
 
 /* ------------------------------------------------------------
@@ -242,19 +242,53 @@
    hard edge while it dissolves). */
 .section--career   { background: transparent; }
 .section--projects { background: transparent; }
-.section--contact  { background: var(--bg); text-align: center; }
-
-/* ------------------------------------------------------------
-   CONTACT
-   ------------------------------------------------------------ */
-.contact-text { font-size: var(--fs-lg); color: var(--fg-muted); }
+.section--contact  { background: var(--bg); }
 
 /* ------------------------------------------------------------
    FOOTER
    ------------------------------------------------------------ */
+/* Like the legend at the bottom of a map: © ── scale bar ── "Fait main",
+   then a line of credits */
 .footer {
-    padding: var(--space-5) 0;
+    padding: var(--space-5) 0 var(--space-7); /* extra room at the bottom: cursor readout + arrow */
     border-top: 1px solid var(--border);
-    text-align: center;
+    font-size: var(--fs-xs);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
 }
-.footer-text { font-size: var(--fs-sm); color: var(--fg-muted); }
+.footer-legend {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-4);
+}
+
+/* Scale bar: 4 segments, alternately filled and empty (like on a map) */
+.footer-scale {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+}
+.footer-scale__bar {
+    display: flex;
+    border: 1px solid var(--fg-muted);
+}
+.footer-scale__bar i {
+    width: 24px;
+    height: 4px;
+}
+.footer-scale__bar i:nth-child(odd) { background: var(--fg-muted); } /* 1st, 3rd: filled */
+
+.footer-credits {
+    margin-top: var(--space-3);
+    font-size: 0.625rem;
+    color: var(--fg-muted);
+    opacity: 0.6;
+    text-transform: none;
+    letter-spacing: 0.05em;
+}
+
+@media (max-width: 768px) {
+    .footer-legend { flex-wrap: wrap; }
+}

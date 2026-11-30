@@ -49,11 +49,21 @@
 .hero-title__letter { display: inline-block; }
 
 .hero-subtitle {
-    font-size: var(--fs-xl);
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    font-size: var(--fs-sm);
+    letter-spacing: 0.14em;          /* spaced-out capitals: map label style */
+    text-transform: uppercase;
     color: var(--fg-muted);
-    font-weight: 400;
 }
+.hero-subtitle__part { white-space: nowrap; } /* each part stays in one piece */
+.hero-subtitle__separator { color: var(--border); }
 
 @media (max-width: 768px) {
     .hero { padding: var(--space-6) var(--space-3); }
+    /* One part per line, no separators */
+    .hero-subtitle { flex-direction: column; align-items: center; font-size: var(--fs-xs); }
+    .hero-subtitle__separator { display: none; }
 }

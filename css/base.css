@@ -126,59 +126,9 @@ ul, ol { list-style: none; }
 /* ------------------------------------------------------------
    SHARED COMPONENTS (used by several sections)
    ------------------------------------------------------------ */
-/* Section heading with a short yellow underline */
-.section-title {
-    font-family: var(--font-display);
-    font-size: var(--fs-3xl);
-    font-weight: 700;
-    line-height: var(--leading-tight);
-    letter-spacing: -0.02em;
-    margin-bottom: var(--space-5);
-    position: relative;
-    display: inline-block;
-}
-.section-title::after {
-    content: "";
-    position: absolute; bottom: -6px; left: 0;
-    width: 60px; height: 3px; background: var(--accent);
-}
-
-/* Text link with an underline that appears on hover */
-.link {
-    border-bottom: 1px solid transparent;
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-}
-.link:hover, .link:focus { border-color: var(--accent); color: var(--accent); }
-
-/* Generic card (career + projects) */
-.card {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-md);
-    padding: var(--space-4);
-    transition: transform var(--transition-base), box-shadow var(--transition-base), border-color var(--transition-base);
-}
-.card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-md), var(--shadow-glow);
-    border-color: var(--accent);
-}
-
-/* Small label (technologies) */
-.tag {
-    font-size: var(--fs-xs);
-    padding: var(--space-1) var(--space-2);
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    color: var(--fg-muted);
-    transition: border-color var(--transition-fast), color var(--transition-fast);
-}
-.tag:hover { border-color: var(--accent); color: var(--accent); }
-
 /* Section top bar, cartographic style:
    "02 · PARCOURS ──── 02/04 ──── N 45°45′ E 4°50′"
-   Used by Career and Projects. The counter and info are filled by their JS. */
+   Used by Career, Projects and Contact. */
 .section-bar {
     display: flex;
     align-items: center;
