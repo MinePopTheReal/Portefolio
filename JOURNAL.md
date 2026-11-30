@@ -494,3 +494,9 @@
 - Supprimé dans `css/layout.css` : deux règles `background: transparent` sans effet (déjà la valeur par défaut) ; l'avertissement « pas de fond sur Parcours/Projets » est gardé en commentaire.
 - Commentaires corrigés : « (next step) » dans `scene.js`, en-tête de `planet.js` (falaise côtière, couleurs, ombrage), `--bg-elevated`, et 4 commentaires d'`index.html` (« fog » → bords qui s'effritent, e-mail présent 3 fois, lieu au lieu de ville, texte traduit).
 - Supprimé `assets/icons/.gitkeep` (le dossier contient maintenant des fichiers ; celui de `assets/images/` reste, le dossier est vide).
+
+## 2026-11-30 — Vérification des licences
+
+- Inventaire des éléments tiers du dépôt : polices JetBrains Mono et Epilogue (OFL 1.1), Three.js (MIT, `vendor/three/LICENSE` + en-tête dans le code), Radix Icons (MIT, `assets/icons/RADIX-ICONS-LICENSE.txt`). Tout le reste (logo, planète, cartes générées, code) est fait maison. Crédits également affichés dans le pied de page.
+- Corrigé : les `OFL.txt` fournis par Fontshare étaient abîmés (mots collés, mention de copyright déformée « Tyler FinckEtcetera Type Co », année 2026). Remplacés par les fichiers officiels des dépôts d'origine (« Copyright 2020 The … Project Authors »).
+- Le dépôt n'a pas de licence propre : par défaut, le code reste « tous droits réservés ». Choix laissé à l'auteur.
