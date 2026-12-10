@@ -1,4 +1,6 @@
-# Portfolio — a dithered topographic map
+<p align="center">
+  <img src="docs/Portefolio.png" alt="Portefolio" width="100%">
+</p>
 
 A personal portfolio designed like a **1-bit printed map**: a 3D planet rendered
 as ordered (Bayer) dithering, contour lines, coordinates, section numbers —
