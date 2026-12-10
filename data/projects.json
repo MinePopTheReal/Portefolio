@@ -34,6 +34,24 @@
         "year": 2026
     },
     {
+        "id": "owlsight",
+        "title": "OwlSight",
+        "description": {
+            "fr": "Bras robot imprimé en 3D qui suit un visage : détection par réseau de neurones (YuNet) sur Raspberry Pi 4, deux servos pilotés par un régulateur proportionnel. Environ 32 images/s, réécrit en C++ après deux versions en Python.",
+            "en": "3D-printed robot arm that follows a face: neural-network detection (YuNet) on a Raspberry Pi 4, two servos driven by a proportional controller. About 32 frames per second, rewritten in C++ after two Python versions."
+        },
+        "image": null,
+        "tags": [
+            "C++",
+            "OpenCV",
+            "Raspberry Pi",
+            "libcamera",
+            "3D printing"
+        ],
+        "githubUrl": "https://github.com/MinePopTheReal/OwlSight",
+        "year": 2026
+    },
+    {
         "id": "codexion",
         "title": "Codexion",
         "description": {
