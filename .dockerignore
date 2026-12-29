@@ -1,0 +1,12 @@
+# Only what the image needs: the site itself and its server settings.
+*
+!container/Caddyfile
+!index.html
+!robots.txt
+!sitemap.xml
+!googlee3c38b7d8391eda0.html
+!assets
+!css
+!data
+!js
+!vendor

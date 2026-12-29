@@ -1,0 +1,94 @@
+# Builds and checks the image on every push; publishes it, signed, on a version tag (docs/release.md).
+# GitHub Pages does not depend on it.
+name: CI
+
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref_type != 'tag' }}
+
+jobs:
+  image:
+    if: github.ref_type != 'tag'
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -t portfolio:ci .
+      - run: bash .github/scripts/check-image.sh portfolio:ci
+
+  publish:
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.7
+
+      - name: Check that this can be released
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: bash .github/scripts/check-release.sh
+
+      - name: Log in to the registry
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '%s' "$GITHUB_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
+          echo "IMAGE=ghcr.io/${GITHUB_REPOSITORY,,}" >>"$GITHUB_ENV"
+
+      - name: Refuse a version already published
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bash .github/scripts/check-new-tag.sh "$IMAGE:$TAG"
+
+      - name: Check the signing key
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: bash .github/scripts/check-key.sh
+
+      - run: docker build -t "$IMAGE:$TAG" .
+      - run: bash .github/scripts/check-image.sh "$IMAGE:$TAG"
+
+      - name: Push the checked image
+        run: |
+          docker push "$IMAGE:$TAG"
+          reference=$(docker image inspect --format '{{index .RepoDigests 0}}' "$IMAGE:$TAG")
+          [[ "$reference" == "$IMAGE@sha256:"* ]]
+          echo "REFERENCE=$reference" >>"$GITHUB_ENV"
+
+      # Without the public transparency log: nothing more to install or to trust
+      - name: Sign the image
+        env:
+          COSIGN_PRIVATE_KEY: ${{ secrets.COSIGN_PRIVATE_KEY }}
+          COSIGN_PASSWORD: ${{ secrets.COSIGN_PASSWORD }}
+        run: |
+          cosign signing-config create --out "$RUNNER_TEMP/signing-config.json"
+          cosign sign --key env://COSIGN_PRIVATE_KEY --signing-config "$RUNNER_TEMP/signing-config.json" --yes "$REFERENCE"
+
+      - name: Verify the signature
+        run: |
+          cosign verify --key cosign.pub --rekor-threshold=0 "$REFERENCE"
+          echo "\`$REFERENCE\`" >>"$GITHUB_STEP_SUMMARY"
