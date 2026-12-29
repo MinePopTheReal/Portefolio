@@ -64,11 +64,16 @@ while IFS= read -r file; do get 200 "/$file"; done \
 get 200 /
 for path in /CLAUDE.md /README.md /Dockerfile /container/Caddyfile /.git/config /missing; do get 404 "$path"; done
 
-headers=$(curl -s -o /dev/null -D - --max-time 10 "$url/" | tr -d '\r')
-for need in "^content-security-policy: default-src 'none';" '^x-content-type-options: nosniff$' '^cache-control: public'; do
-  grep -qi "$need" <<<"$headers" || fail "missing header: $need"
-done
-if grep -qi '^server:' <<<"$headers"; then fail 'the server tells its name'; fi
+# protected PATH CACHE: the answer, even an error, has the security headers and this cache rule
+protected() {
+  headers=$(curl -s -o /dev/null -D - --max-time 10 "$url$1" | tr -d '\r')
+  for need in "^content-security-policy: default-src 'none';" '^x-content-type-options: nosniff$' "^cache-control: $2"; do
+    grep -qi "$need" <<<"$headers" || fail "$1 lacks the header: $need"
+  done
+  if grep -qi '^server:' <<<"$headers"; then fail "$1 tells the name of the server"; fi
+}
+protected / public
+protected /missing no-store
 
 docker stop "$name" >/dev/null
 code=$(docker inspect --format '{{.State.ExitCode}}' "$name")

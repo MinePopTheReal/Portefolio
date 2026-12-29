@@ -35,7 +35,7 @@ In the **Actions** tab, once `publish` is green, its summary shows `ghcr.io/mine
 
 ## 3. Install it on the Pi
 
-In the `server` repository, write this digest in `apps/portfolio/compose.yaml`, then run `make update APP=portfolio`. The signature is checked first. To turn it off: `make stop APP=portfolio`. The portfolio keeps no data: there is nothing to back up.
+In the `server` repository, write this digest in `apps/portfolio/compose.yaml`, with a copy of `cosign.pub` beside it, then run `make update APP=portfolio`. The signature is checked first. To turn it off: `make stop APP=portfolio`. The portfolio keeps no data: there is nothing to back up.
 
 ## 4. Leave GitHub Pages
 
@@ -51,7 +51,7 @@ In this order. The Pi must first be open to the internet, with a domain name: se
 
 | Message | What to do |
 |---|---|
-| "Cannot publish: …" | Do what each line says |
+| "Cannot publish: …" | Do what each line says. If `cosign.pub` was missing, add it to `develop`, then publish the next number |
 | "the import map of index.html changed" | Replace the `sha256-…` value in `container/Caddyfile` with the one in the message |
 | "already exists: use a new version number" | Take the next number |
 | "Cannot tell whether … exists" | Wait, then **Re-run failed jobs** |

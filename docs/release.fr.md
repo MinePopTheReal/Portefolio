@@ -35,7 +35,7 @@ Dans l'onglet **Actions**, quand `publish` est vert, son résumé affiche `ghcr.
 
 ## 3. L'installer sur le Pi
 
-Dans le dépôt `server`, écris ce digest dans `apps/portfolio/compose.yaml`, puis lance `make update APP=portfolio`. La signature est vérifiée d'abord. Pour l'éteindre : `make stop APP=portfolio`. Le portfolio ne garde aucune donnée : il n'y a rien à sauvegarder.
+Dans le dépôt `server`, écris ce digest dans `apps/portfolio/compose.yaml`, avec une copie de `cosign.pub` à côté, puis lance `make update APP=portfolio`. La signature est vérifiée d'abord. Pour l'éteindre : `make stop APP=portfolio`. Le portfolio ne garde aucune donnée : il n'y a rien à sauvegarder.
 
 ## 4. Quitter GitHub Pages
 
@@ -51,7 +51,7 @@ Dans le dépôt `server`, écris ce digest dans `apps/portfolio/compose.yaml`, p
 
 | Message | Que faire |
 |---|---|
-| « Cannot publish: … » | Fais ce que dit chaque ligne |
+| « Cannot publish: … » | Fais ce que dit chaque ligne. S'il manquait `cosign.pub`, ajoute-le à `develop`, puis publie le numéro suivant |
 | « the import map of index.html changed » | Remplace la valeur `sha256-…` de `container/Caddyfile` par celle du message |
 | « already exists: use a new version number » | Prends le numéro suivant |
 | « Cannot tell whether … exists » | Attends, puis **Re-run failed jobs** |

@@ -13,10 +13,8 @@
 	}
 }
 
-:8080 {
-	root * /srv
-	encode zstd gzip
-
+# On every answer, errors included
+(protect) {
 	header {
 		# What the page may load: its own files only. The "sha256" is the import map of
 		# index.html: if you change it, the check of the image gives the new value
@@ -25,15 +23,23 @@
 		Referrer-Policy strict-origin-when-cross-origin
 		Permissions-Policy "camera=(), geolocation=(), microphone=()"
 		Cross-Origin-Opener-Policy same-origin
-		# Ten minutes, like GitHub Pages: a new version shows up quickly
-		Cache-Control "public, max-age=600"
 		-Server
 	}
+}
+
+:8080 {
+	root * /srv
+	encode zstd gzip
+
+	import protect
+	# Ten minutes, like GitHub Pages: a new version shows up quickly
+	header Cache-Control "public, max-age=600"
 
 	respond /healthz "ok"
 	file_server
 
 	handle_errors {
+		import protect
 		header Cache-Control no-store
 		respond "{err.status_code} {err.status_text}"
 	}

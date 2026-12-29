@@ -21,7 +21,8 @@ COPY vendor /srv/vendor
 # The public address of the site, for search engines and link previews.
 # To move the site, change this line only. It ends with a slash
 ARG SITE_ADDRESS=https://minepopthereal.github.io/Portefolio/
-RUN cd /srv \
+RUN case "$SITE_ADDRESS" in https://*/) ;; *) echo 'SITE_ADDRESS must start with https:// and end with /'; exit 1 ;; esac \
+  && cd /srv \
   && sed -i "s#https://minepopthereal.github.io/Portefolio/#${SITE_ADDRESS}#g" index.html robots.txt sitemap.xml \
   && grep -qF "property=\"og:url\" content=\"${SITE_ADDRESS}\"" index.html \
   && grep -qF "Sitemap: ${SITE_ADDRESS}sitemap.xml" robots.txt \
