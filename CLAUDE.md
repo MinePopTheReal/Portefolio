@@ -59,7 +59,11 @@ assets/fonts/        local font files (woff2) + their licenses (all OFL)
 vendor/three/         local copy of Three.js 0.187.0, minified (three.module.min.js + three.core.min.js,
                       loaded via the import map in index.html)
 README.md             public presentation (English): tech stack, Mermaid diagrams, AI-agent note, credits
-docs/                 README screenshots
+docs/                 README screenshots; release.md / release.fr.md: publish the image, leave GitHub Pages
+Dockerfile, container/  the site as an image with its web server (Caddy), to host it on my Raspberry Pi later;
+                      GitHub Pages does not use them. SITE_ADDRESS in Dockerfile = address written in the image.
+                      The import map of index.html is allowed by its hash in container/Caddyfile
+.github/              builds and checks the image on every push, publishes it signed on a vX.Y.Z tag
 JOURNAL.md            development log (see workflow below)
 ```
 
@@ -207,9 +211,10 @@ small:
 
 ## Git
 
-- **Never run `git commit` (or push, or any history-changing command).** I
-  make all commits myself. At the end of a step, you may suggest that it's a
-  good moment to commit and propose a commit message.
+- You may commit and push finished work, under my git identity only, on a
+  branch made from `develop`. I open and merge the pull requests myself.
+- **Never commit or push to `master`**: GitHub Pages publishes it as my public
+  site. Never rewrite the history.
 
 # Teaching
 

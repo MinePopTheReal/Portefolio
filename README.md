@@ -96,7 +96,8 @@ data/
   i18n/fr.json, en.json interface texts
 assets/                 fonts (+ licenses), icons, images
 vendor/three/           local copy of Three.js (+ its license)
-docs/                   README screenshots
+Dockerfile, container/  the site as an image with its web server, to host it elsewhere (docs/release.md)
+docs/                   README screenshots, release guide
 JOURNAL.md              development log (in French): every step and decision
 ```
 
